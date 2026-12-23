@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سحوبات وجوائز | برنامج المسابقات والألغاز</title>
+  <meta name="description" content="موقع متكامل للسحوبات العشوائية للأرقام والأسماء، عجلة الحظ والجوائز، وبرنامج المسابقات والألغاز التفاعلي." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #0ea5e9;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --link: #0284c7;
+      --error: #ef4444;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0f172a;
+        --card: #1e293b;
+        --border: #334155;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --primary: #38bdf8;
+        --primary-foreground: #0f172a;
+        --secondary: #334155;
+        --secondary-foreground: #f8fafc;
+        --link: #38bdf8;
+        --error: #f87171;
+      }
+    }
+  </style>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Arabic UI Display', system-ui, -apple-system, sans-serif;
+    }
+    .tab-btn {
+      transition: all 0.2s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 700;
+    }
+    .tab-btn[aria-selected="false"] {
+      color: var(--muted-foreground);
+    }
+    .tab-btn[aria-selected="false"]:hover {
+      background-color: var(--secondary);
+      color: var(--foreground);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pulseNumber {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .rolling-num {
+      animation: pulseNumber 0.16s ease-in-out infinite;
+    }
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">سحوبات وجوائز | برنامج المسابقات والألغاز</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">عجلة الحظ • سحب أرقام عشوائي • مسابقات وألغاز تفاعلية</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="activeContestantPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold border border-[var(--border)]">
+          <span>المتسابق الحالي:</span>
+          <strong id="activeContestantLabel"></strong>
+          <button id="clearContestantBtn" type="button" class="mr-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="إلغاء">✕</button>
+        </span>
+        <button id="soundToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 transition cursor-pointer" title="تشغيل أو كتم الصوت">
+          <span id="soundIcon">🔊</span>
+          <span id="soundText" class="hidden sm:inline">الصوت مفعل</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto whitespace-nowrap" role="tablist" aria-label="أقسام الموقع">
+      <button id="tab-wheel" role="tab" aria-selected="true" aria-controls="panel-wheel" data-tab="wheel" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+        🎡 عجلة الجوائز
+      </button>
+      <button id="tab-draw" role="tab" aria-selected="false" aria-controls="panel-draw" data-tab="draw" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+        🎲 سحب الأرقام والأسماء
+      </button>
+      <button id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+        🧩 المسابقات والألغاز
+      </button>
+      <button id="tab-winners" role="tab" aria-selected="false" aria-controls="panel-winners" data-tab="winners" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer flex items-center gap-1.5">
+        <span>🏆 سجل الفائزين</span>
+        <span id="winnersCountBadge" class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--foreground)] font-bold">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- ==================== PANEL 1: PRIZE WHEEL ==================== -->
+    <section id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Wheel Stage -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base font-bold">عجلة الحظ والجوائز</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">اضغط على زر الدوران لاختيار جائزة عشوائية</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="wheelWinnerInput" type="text" placeholder="اسم أو رقم الفائز (اختياري)" class="px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] w-44 sm:w-52" />
+            </div>
+          </div>
+
+          <!-- Wheel Canvas Wrapper -->
+          <div class="relative flex items-center justify-center w-full max-w-[400px] aspect-square my-1">
+            <!-- Top Pointer -->
+            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none" aria-hidden="true">
+              <svg width="36" height="40" viewBox="0 0 36 40">
+                <path d="M18 38 L4 8 Q18 0 32 8 Z" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+                <circle cx="18" cy="11" r="4" fill="#ffffff" />
+              </svg>
+            </div>
+            <canvas id="wheelCanvas" class="w-full h-full cursor-pointer select-none"></canvas>
+          </div>
+
+          <!-- Spin Result Banner -->
+          <div id="wheelResultBox" class="hidden w-full mt-4 p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-center animate-pop">
+            <p class="text-xs text-[var(--muted-foreground)] mb-1">🎉 مبروك! الجائزة هي:</p>
+            <p id="wheelResultText" class="text-2xl font-extrabold text-[var(--primary)]"></p>
+            <p id="wheelResultSub" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+          </div>
+
+          <!-- Spin Controls -->
+          <div class="w-full mt-4 flex flex-wrap items-center justify-center gap-3">
+            <button id="spinBtn" type="button" class="px-7 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm shadow-sm hover:opacity-95 active:scale-95 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              🎯 لف العجلة الآن
+            </button>
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+              <input id="removeAfterWinChk" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded" />
+              إزالة الجائزة بعد الفوز بها
+            </label>
+          </div>
+        </div>
+
+        <!-- Wheel Prizes Editor -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">قائمة الجوائز (<span id="prizeCountLabel">7</span>)</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">يمكنك إضافة أو تعديل أو حذف أي جائزة</p>
+            </div>
+            <button id="resetPrizesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
+              استعادة الافتراضي
+            </button>
+          </div>
+
+          <!-- Add Prize Form -->
+          <form id="addPrizeForm" class="flex gap-2">
+            <input id="newPrizeInput" type="text" placeholder="أضف جائزة جديدة (مثلاً: ٥٠ ريال، سماعة...)" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 cursor-pointer shrink-0">
+              + إضافة
+            </button>
+          </form>
+
+          <!-- Prize Items List -->
+          <ul id="prizeList" class="space-y-2 max-h-[340px] overflow-y-auto pl-1"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 2: RANDOM DRAW ==================== -->
+    <section id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Draw Configuration -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold">إعدادات السحب العشوائي</h2>
+            <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--border)]">
+              <button id="modeNumbersBtn" type="button" class="px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">نطاق أرقام</button>
+              <button id="modeListBtn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">قائمة أسماء</button>
+            </div>
+          </div>
+
+          <!-- Number Range Mode -->
+          <div id="drawNumbersConfig" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="rangeMin" class="block text-xs text-[var(--muted-foreground)] mb-1">من رقم</label>
+                <input id="rangeMin" type="number" value="1" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+              <div>
+                <label for="rangeMax" class="block text-xs text-[var(--muted-foreground)] mb-1">إلى رقم</label>
+                <input id="rangeMax" type="number" value="100" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom List Mode -->
+          <div id="drawListConfig" class="hidden space-y-2">
+            <label for="customNamesArea" class="block text-xs text-[var(--muted-foreground)]">أدخل الأسماء أو الأرقام (كل مشارك في سطر مستقل)</label>
+            <textarea id="customNamesArea" rows="6" placeholder="أحمد محمد&#10;سارة علي&#10;خالد العتيبي&#10;نورة القحطاني&#10;عبدالله الشمري" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+            <p id="customNamesCount" class="text-xs text-[var(--muted-foreground)]">عدد المشاركين: 0</p>
+          </div>
+
+          <!-- Shared Options -->
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
+            <div>
+              <label for="winnersPerDraw" class="block text-xs text-[var(--muted-foreground)] mb-1">عدد الفائزين بالسحب</label>
+              <input id="winnersPerDraw" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+            <div>
+              <label for="drawPrizeLabel" class="block text-xs text-[var(--muted-foreground)] mb-1">جائزة السحب (اختياري)</label>
+              <input id="drawPrizeLabel" type="text" placeholder="مثلاً: ساعة سمارت" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+              <input id="noRepeatChk" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+              عدم تكرار الفائزين السابقين
+            </label>
+            <button id="resetDrawPoolBtn" type="button" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">
+              تصفير المسحوبين (<span id="drawnCountLabel">0</span>)
+            </button>
+          </div>
+
+          <button id="startDrawBtn" type="button" class="w-full py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition cursor-pointer">
+            🎲 ابدأ السحب العشوائي
+          </button>
+        </div>
+
+        <!-- Draw Stage -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 flex flex-col items-center justify-center min-h-[380px] text-center space-y-5">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]" id="drawStatusText">جاهز للسحب العشوائي</div>
+
+          <div id="drawDisplayBox" class="w-full max-w-md min-h-[150px] rounded-2xl bg-[var(--background)] border-2 border-[var(--border)] flex flex-col items-center justify-center p-6 shadow-inner">
+            <div id="drawMainDisplay" class="text-5xl sm:text-6xl font-black tracking-wider text-[var(--primary)] tabular-nums">
+              ؟
+            </div>
+            <div id="drawMultiDisplay" class="hidden flex-wrap items-center justify-center gap-2 mt-2"></div>
+          </div>
+
+          <!-- Action to Spin Wheel for Drawn Winner -->
+          <div id="drawPostActions" class="hidden flex-wrap items-center justify-center gap-3 animate-pop">
+            <button id="sendToWheelBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+              🎡 لف عجلة الجوائز لهذا الفائز
+            </button>
+            <button id="drawAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+              🔄 سحب رقم آخر
+            </button>
+          </div>
+
+          <!-- Recent Drawn Chips -->
+          <div id="recentDrawnWrap" class="hidden w-full pt-4 border-t border-[var(--border)] text-right">
+            <p class="text-xs text-[var(--muted-foreground)] mb-2">آخر الأرقام/الأسماء المسحوبة في هذه الجلسة:</p>
+            <div id="recentDrawnChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 3: COMPETITIONS & RIDDLES ==================== -->
+    <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden space-y-5">
+      <!-- Top Bar: Categories, Mode & Score -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="quizCategorySelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">جميع التصنيفات</option>
+            <option value="riddles">ألغاز ذكاء</option>
+            <option value="general">ثقافة عامة</option>
+            <option value="islamic">معلومات دينية وتاريخية</option>
+            <option value="science">علوم وتقنية</option>
+            <option value="custom">أسئلتي المضافة</option>
+          </select>
+
+          <select id="quizTimerSelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            <option value="30">مؤقت: 30 ثانية</option>
+            <option value="15">مؤقت: 15 ثانية</option>
+            <option value="0">بدون مؤقت</option>
+          </select>
+
+          <button id="toggleAddQuestionBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            + إضافة لغز / سؤال
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-bold">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">النقاط:</span>
+            <span id="quizScore" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--primary)] tabular-nums">0</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">السلسلة:</span>
+            <span id="quizStreak" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">0 🔥</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Custom Question Drawer -->
+      <form id="addQuestionForm" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 animate-pop">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">إضافة لغز أو سؤال جديد للبرنامج</h3>
+          <button id="closeAddQuestionBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">إغلاق ✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">نص السؤال أو اللغز</label>
+            <input id="customQText" type="text" required placeholder="مثال: ما هو الشيء الذي يكتب ولا يقرأ؟" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">الخيار الصحيح</label>
+            <input id="customQCorrect" type="text" required placeholder="القلم" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 1</label>
+            <input id="customQWrong1" type="text" required placeholder="الكتاب" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 2</label>
+            <input id="customQWrong2" type="text" required placeholder="السبورة" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+          <div>
+            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 3</label>
+            <input id="customQWrong3" type="text" required placeholder="الدفتر" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">حفظ السؤال</button>
+        </div>
+      </form>
+
+      <!-- Quiz Card -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 space-y-5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span id="quizCatBadge" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-bold">ألغاز ذكاء</span>
+            <span id="quizProgressLabel" class="text-[var(--muted-foreground)]">سؤال 1 من 20</span>
+          </div>
+          <div id="quizTimerBadge" class="font-mono font-bold text-sm tabular-nums text-[var(--primary)]">30s</div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div id="quizTimerBarWrap" class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="quizTimerBar" class="h-full bg-[var(--primary)] transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="py-3 text-center">
+          <h2 id="quizQuestionText" class="text-xl sm:text-2xl font-extrabold leading-relaxed"></h2>
+        </div>
+
+        <!-- Choices Grid -->
+        <div id="quizChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Feedback & Next Controls -->
+        <div id="quizFeedbackBox" class="hidden p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3 animate-pop">
+          <div class="space-y-0.5">
+            <p id="quizFeedbackTitle" class="text-sm font-extrabold"></p>
+            <p id="quizFeedbackHint" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="quizSpinRewardBtn" type="button" class="hidden px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 cursor-pointer">
+              🎡 لف عجلة الجوائز!
+            </button>
+            <button id="nextQuestionBtn" type="button" class="px-4 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:bg-[var(--background)] cursor-pointer">
+              السؤال التالي ←
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
+          <button id="revealAnswerBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            👁️ إظهار الإجابة الصحيحة
+          </button>
+          <button id="shuffleQuestionBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            🔀 سؤال عشوائي آخر
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL 4: WINNERS LOG ==================== -->
+    <section id="panel-winners" role="tabpanel" aria-labelledby="tab-winners" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">سجل الفائزين والسحوبات</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">يتم حفظ جميع الفائزين تلقائياً في المتصفح</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="copyWinnersBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              📋 نسخ السجل
+            </button>
+            <button id="exportCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              ⬇️ تصدير CSV
+            </button>
+            <button id="clearWinnersBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--error)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              🗑️ مسح السجل
+            </button>
+          </div>
+        </div>
+
+        <div id="winnersEmptyState" class="py-12 text-center text-sm text-[var(--muted-foreground)]">
+          لا يوجد فائزون مسجلون حتى الآن. ابدأ بلف عجلة الجوائز أو إجراء سحب عشوائي!
+        </div>
+
+        <div id="winnersTableWrap" class="hidden overflow-x-auto">
+          <table class="w-full text-right text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-3 font-semibold">#</th>
+                <th class="py-2.5 px-3 font-semibold">الفائز / الرقم</th>
+                <th class="py-2.5 px-3 font-semibold">الجائزة</th>
+                <th class="py-2.5 px-3 font-semibold">المصدر</th>
+                <th class="py-2.5 px-3 font-semibold">الوقت</th>
+                <th class="py-2.5 px-3 font-semibold">حذف</th>
+              </tr>
+            </thead>
+            <tbody id="winnersTbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-bold shadow-lg"></div>
+
+  <script>
+    // ==================== STATE & DEFAULTS ====================
+    const DEFAULT_PRIZES = [
+      '٥ ريال',
+      '١٠ ريال',
+      '١٥ ريال',
+      'ساعة سمارت',
+      '٢٠ ريال',
+      '٢٥ ريال',
+      'داش كام'
+    ];
+
+    const SLICE_PALETTE = [
+      '#0ea5e9', // sky
+      '#10b981', // emerald
+      '#f59e0b', // amber
+      '#ef4444', // red (Smart Watch highlight)
+      '#14b8a6', // teal
+      '#f97316', // orange
+      '#2563eb', // royal blue (Dash Cam highlight)
+      '#ec4899', // pink
+      '#84cc16', // lime
+      '#06b6d4'  // cyan
+    ];
+
+    const DEFAULT_QUESTIONS = [
+      // ألغاز ذكاء
+      { cat: 'riddles', q: 'ما هو الشيء الذي كلما أخذت منه كبر؟', choices: ['الحفرة', 'البحر', 'الجبل', 'الوقت'], answer: 0 },
+      { cat: 'riddles', q: 'ما هو الشيء الذي يكتب ولا يقرأ؟', choices: ['القلم', 'الكتاب', 'الورقة', 'الكمبيوتر'], answer: 0 },
+      { cat: 'riddles', q: 'ما هو الشيء الذي له أسنان ولا يعض؟', choices: ['المشط', 'المنشار', 'المفتاح', 'العجلة'], answer: 0 },
+      { cat: 'riddles', q: 'يمشي بلا أرجل، ويبكي بلا عيون، فما هو؟', choices: ['السحاب', 'النهر', 'الريح', 'الظل'], answer: 0 },
+      { cat: 'riddles', q: 'ما هو الشيء الذي يدور حول البيت دون أن يتحرك؟', choices: ['السور', 'الشمس', 'الطريق', 'الهواء'], answer: 0 },
+      { cat: 'riddles', q: 'ما هو الشيء الذي يكون أخضر في الأرض وأسود في السوق وأحمر في البيت؟', choices: ['الشاي', 'الفحم', 'الرمان', 'القهوة'], answer: 0 },
+      { cat: 'riddles', q: 'ما هو الشيء الذي تذبحه وتبكي عليه؟', choices: ['البصل', 'الثوم', 'الليمون', 'الفلفل'], answer: 0 },
+      { cat: 'riddles', q: 'شيء موجود في السماء، وإذا أضفت إليه حرفاً أصبح في الأرض، فما هو؟', choices: ['نجم (منجم)', 'قمر (مقمر)', 'شمس (مشمس)', 'سحاب (مسحاب)'], answer: 0 },
+      // ثقافة عامة
+      { cat: 'general', q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', choices: ['آسيا', 'أفريقيا', 'أوروبا', 'أمريكا الشمالية'], answer: 0 },
+      { cat: 'general', q: 'ما هي عاصمة المملكة العربية السعودية؟', choices: ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة'], answer: 0 },
+      { cat: 'general', q: 'كم عدد ألوان قوس قزح؟', choices: ['7 ألوان', '5 ألوان', '6 ألوان', '8 ألوان'], answer: 0 },
+      { cat: 'general', q: 'ما هو أطول نهر في العالم؟', choices: ['نهر النيل', 'نهر الأمازون', 'نهر الفرات', 'نهر الدانوب'], answer: 0 },
+      { cat: 'general', q: 'ما هو الحيوان الأسرع على اليابسة؟', choices: ['الفهد', 'الأسد', 'الحصان', 'الغزال'], answer: 0 },
+      { cat: 'general', q: 'في أي دولة تقع مدينة البتراء الأثرية؟', choices: ['الأردن', 'مصر', 'سوريا', 'سلطنة عُمان'], answer: 0 },
+      // معلومات دينية وتاريخية
+      { cat: 'islamic', q: 'كم عدد سور القرآن الكريم؟', choices: ['114 سورة', '110 سور', '120 سورة', '104 سور'], answer: 0 },
+      { cat: 'islamic', q: 'ما هي أطول سورة في القرآن الكريم؟', choices: ['سورة البقرة', 'سورة آل عمران', 'سورة النساء', 'سورة الأعراف'], answer: 0 },
+      { cat: 'islamic', q: 'من هو الصحابي الملقب بسيف الله المسلول؟', choices: ['خالد بن الوليد', 'عمرو بن العاص', 'سعد بن أبي وقاص', 'أبو عبيدة بن الجراح'], answer: 0 },
+      { cat: 'islamic', q: 'في أي سنة هجرية وقعت غزوة بدر الكبرى؟', choices: ['السنة الثانية للهجرة', 'السنة الأولى للهجرة', 'السنة الثالثة للهجرة', 'السنة الخامسة للهجرة'], answer: 0 },
+      { cat: 'islamic', q: 'من هو أول مؤذن في الإسلام؟', choices: ['بلال بن رباح', 'أبو محذورة', 'عبد الله بن أم مكتوم', 'سلمان الفارسي'], answer: 0 },
+      // علوم وتقنية
+      { cat: 'science', q: 'ما هو الكوكب المعروف بالكوكب الأحمر؟', choices: ['المريخ', 'الزهرة', 'المشتري', 'عطارد'], answer: 0 },
+      { cat: 'science', q: 'ما هو الغاز الذي تتنفسه الكائنات الحية للبقاء على قيد الحياة؟', choices: ['الأكسجين', 'النيتروجين', 'الهيدروجين', 'ثاني أكسيد الكربون'], answer: 0 },
+      { cat: 'science', q: 'كم عدد عظام جسم الإنسان البالغ؟', choices: ['206 عظمة', '180 عظمة', '250 عظمة', '196 عظمة'], answer: 0 },
+      { cat: 'science', q: 'ما هي وحدة قياس شدة التيار الكهربائي؟', choices: ['الأمبير', 'الفولت', 'الأوم', 'الواط'], answer: 0 },
+      { cat: 'science', q: 'ما هو أصلب معدن طبيعي على وجه الأرض؟', choices: ['الألماس', 'الحديد', 'التيتانيوم', 'الذهب'], answer: 0 }
+    ];
+
+    const CAT_LABELS = {
+      riddles: 'ألغاز ذكاء',
+      general: 'ثقافة عامة',
+      islamic: 'معلومات دينية وتاريخية',
+      science: 'علوم وتقنية',
+      custom: 'أسئلتي المضافة'
+    };
+
+    const STORAGE_KEYS = {
+      prizes: 'musabaqat_prizes_v1',
+      winners: 'musabaqat_winners_v1',
+      customQs: 'musabaqat_custom_qs_v1'
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    let prizes = loadJSON(STORAGE_KEYS.prizes, [...DEFAULT_PRIZES]);
+    if (!Array.isArray(prizes) || prizes.length < 2) prizes = [...DEFAULT_PRIZES];
+    let winners = loadJSON(STORAGE_KEYS.winners, []);
+    let customQuestions = loadJSON(STORAGE_KEYS.customQs, []);
+
+    let soundEnabled = true;
+    let activeContestant = '';
+
+    // ==================== WEB AUDIO SOUND EFFECTS ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTick(freq = 680, duration = 0.03) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playFanfare() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = ctx.currentTime + idx * 0.09;
+        osc.frequency.setValueAtTime(n, t);
+        gain.gain.setValueAtTime(0.14, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+
+    function playWrong() {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.09, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+    }
+
+    // ==================== CONFETTI ====================
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#ef4444', '#ec4899', '#84cc16'];
+      confettiPieces = Array.from({ length: 95 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 120,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 140 + Math.random() * 40
+      }));
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+      function tick() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.life -= 1;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        });
+        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 40);
+        if (confettiPieces.length > 0) {
+          confettiAnimId = requestAnimationFrame(tick);
+        } else {
+          confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+          confettiAnimId = null;
+        }
+      }
+      tick();
+    }
+
+    // ==================== TOAST & NAVIGATION ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('[role="tab"]').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[role="tabpanel"]').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+      if (tabName === 'wheel') {
+        requestAnimationFrame(() => drawWheel());
+      }
+    }
+
+    document.querySelectorAll('[role="tab"]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Sound Toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundText').textContent = soundEnabled ? 'الصوت مفعل' : 'الصوت مكتوم';
+    });
+
+    // Active Contestant Pill
+    function setActiveContestant(name) {
+      activeContestant = (name || '').trim();
+      const pill = document.getElementById('activeContestantPill');
+      const label = document.getElementById('activeContestantLabel');
+      const wheelInput = document.getElementById('wheelWinnerInput');
+      if (activeContestant) {
+        label.textContent = activeContestant;
+        pill.classList.remove('hidden');
+        pill.classList.add('inline-flex');
+        wheelInput.value = activeContestant;
+      } else {
+        pill.classList.add('hidden');
+        pill.classList.remove('inline-flex');
+      }
+    }
+    document.getElementById('clearContestantBtn').addEventListener('click', () => {
+      setActiveContestant('');
+      document.getElementById('wheelWinnerInput').value = '';
+    });
+
+    // ==================== 1. PRIZE WHEEL ====================
+    const wheelCanvas = document.getElementById('wheelCanvas');
+    const wheelCtx = wheelCanvas.getContext('2d');
+    let wheelAngle = -Math.PI / 2; // Start so slice 0 aligns cleanly at top
+    let isSpinning = false;
+
+    function getThemeColors() {
+      const style = getComputedStyle(document.documentElement);
+      return {
+        border: style.getPropertyValue('--border').trim() || '#334155',
+        card: style.getPropertyValue('--card').trim() || '#1e293b',
+        fg: style.getPropertyValue('--foreground').trim() || '#f8fafc',
+        primary: style.getPropertyValue('--primary').trim() || '#0ea5e9'
+      };
+    }
+
+    function drawWheel() {
+      const rect = wheelCanvas.getBoundingClientRect();
+      const size = Math.max(240, Math.floor(rect.width || 360));
+      const dpr = window.devicePixelRatio || 1;
+      wheelCanvas.width = size * dpr;
+      wheelCanvas.height = size * dpr;
+      wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cx = size / 2;
+      const cy = size / 2;
+      const radius = size / 2 - 12;
+      const count = prizes.length;
+      const arc = (Math.PI * 2) / count;
+      const theme = getThemeColors();
+
+      wheelCtx.clearRect(0, 0, size, size);
+
+      // Outer rim
+      wheelCtx.save();
+      wheelCtx.beginPath();
+      wheelCtx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
+      wheelCtx.fillStyle = theme.border;
+      wheelCtx.fill();
+      wheelCtx.restore();
+
+      // Slices
+      for (let i = 0; i < count; i++) {
+        const start = wheelAngle + i * arc;
+        const end = start + arc;
+
+        wheelCtx.beginPath();
+        wheelCtx.moveTo(cx, cy);
+        wheelCtx.arc(cx, cy, radius, start, end);
+        wheelCtx.closePath();
+        wheelCtx.fillStyle = SLICE_PALETTE[i % SLICE_PALETTE.length];
+        wheelCtx.fill();
+        wheelCtx.lineWidth = 2;
+        wheelCtx.strokeStyle = '#ffffff';
+        wheelCtx.stroke();
+
+        // Label
+        wheelCtx.save();
+        wheelCtx.translate(cx, cy);
+        wheelCtx.rotate(start + arc / 2);
+        wheelCtx.textAlign = 'right';
+        wheelCtx.textBaseline = 'middle';
+        wheelCtx.fillStyle = '#ffffff';
+        const fontSize = count > 10 ? 12 : (size < 300 ? 13 : 15);
+        wheelCtx.font = `800 ${fontSize}px "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif`;
+        wheelCtx.shadowColor = 'rgba(0,0,0,0.45)';
+        wheelCtx.shadowBlur = 4;
+
+        let text = prizes[i];
+        if (text.length > 16) text = text.slice(0, 15) + '…';
+        wheelCtx.fillText(text, radius - 16, 0);
+        wheelCtx.restore();
+      }
+
+      // Rim dots
+      for (let i = 0; i < count * 2; i++) {
+        const a = wheelAngle + (i * Math.PI) / count;
+        const dx = cx + Math.cos(a) * (radius + 3.5);
+        const dy = cy + Math.sin(a) * (radius + 3.5);
+        wheelCtx.beginPath();
+        wheelCtx.arc(dx, dy, 2.3, 0, Math.PI * 2);
+        wheelCtx.fillStyle = i % 2 === 0 ? '#ffffff' : '#fbbf24';
+        wheelCtx.fill();
+      }
+
+      // Center Hub
+      wheelCtx.beginPath();
+      wheelCtx.arc(cx, cy, 26, 0, Math.PI * 2);
+      wheelCtx.fillStyle = '#ffffff';
+      wheelCtx.fill();
+      wheelCtx.lineWidth = 4;
+      wheelCtx.strokeStyle = '#f59e0b';
+      wheelCtx.stroke();
+
+      wheelCtx.fillStyle = '#0f172a';
+      wheelCtx.font = '800 12px "Segoe UI", Tahoma, sans-serif';
+      wheelCtx.textAlign = 'center';
+      wheelCtx.textBaseline = 'middle';
+      wheelCtx.fillText('لف', cx, cy + 1);
+    }
+
+    function getWinningIndex(angle) {
+      const count = prizes.length;
+      const arc = (Math.PI * 2) / count;
+      // Pointer is at top (-PI/2)
+      let rel = (-Math.PI / 2 - angle) % (Math.PI * 2);
+      if (rel < 0) rel += Math.PI * 2;
+      return Math.floor(rel / arc) % count;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (prizes.length < 2) {
+        showToast('أضف جائزتين على الأقل لتشغيل العجلة');
+        return;
+      }
+      isSpinning = true;
+      document.getElementById('spinBtn').disabled = true;
+      document.getElementById('wheelResultBox').classList.add('hidden');
+
+      const startAngle = wheelAngle;
+      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+      const randomOffset = Math.random() * Math.PI * 2;
+      const targetDelta = extraSpins + randomOffset;
+      const duration = 4400;
+      const startTime = performance.now();
+      let lastIdx = getWinningIndex(wheelAngle);
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Smooth quintic ease-out
+        const eased = 1 - Math.pow(1 - t, 4);
+        wheelAngle = startAngle + targetDelta * eased;
+        drawWheel();
+
+        const currentIdx = getWinningIndex(wheelAngle);
+        if (currentIdx !== lastIdx) {
+          playTick(540 + (1 - t) * 280, 0.025);
+          lastIdx = currentIdx;
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          isSpinning = false;
+          document.getElementById('spinBtn').disabled = false;
+          const winIdx = getWinningIndex(wheelAngle);
+          const prizeWon = prizes[winIdx];
+          const winnerName = document.getElementById('wheelWinnerInput').value.trim() || 'متسابق';
+
+          document.getElementById('wheelResultText').textContent = prizeWon;
+          document.getElementById('wheelResultSub').textContent = `الفائز: ${winnerName}`;
+          document.getElementById('wheelResultBox').classList.remove('hidden');
+
+          playFanfare();
+          launchConfetti();
+
+          addWinnerRecord(winnerName, prizeWon, 'عجلة الجوائز');
+
+          if (document.getElementById('removeAfterWinChk').checked && prizes.length > 2) {
+            prizes.splice(winIdx, 1);
+            saveJSON(STORAGE_KEYS.prizes, prizes);
+            renderPrizeList();
+            drawWheel();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    document.getElementById('spinBtn').addEventListener('click', spinWheel);
+    wheelCanvas.addEventListener('click', spinWheel);
+    window.addEventListener('resize', drawWheel);
+    window.addEventListener('themechange', drawWheel);
+
+    function renderPrizeList() {
+      const list = document.getElementById('prizeList');
+      document.getElementById('prizeCountLabel').textContent = prizes.length;
+      list.innerHTML = '';
+      prizes.forEach((p, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]';
+        const color = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+        li.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${color}"></span>
+            <input type="text" value="${escapeHtml(p)}" data-idx="${idx}" class="prize-edit-input bg-transparent text-xs font-semibold text-[var(--foreground)] w-full min-w-0 focus:outline-none focus:underline" />
+          </div>
+          <button type="button" data-del="${idx}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 cursor-pointer" title="حذف الجائزة">✕</button>
+        `;
+        list.appendChild(li);
+      });
+
+      list.querySelectorAll('.prize-edit-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const i = Number(e.target.dataset.idx);
+          const v = e.target.value.trim();
+          if (v) {
+            prizes[i] = v;
+            saveJSON(STORAGE_KEYS.prizes, prizes);
+            drawWheel();
+          } else {
+            e.target.value = prizes[i];
+          }
+        });
+      });
+
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          if (prizes.length <= 2) {
+            showToast('يجب بقاء جائزتين على الأقل في العجلة');
+            return;
+          }
+          const i = Number(e.target.dataset.del);
+          prizes.splice(i, 1);
+          saveJSON(STORAGE_KEYS.prizes, prizes);
+          renderPrizeList();
+          drawWheel();
+        });
+      });
+    }
+
+    document.getElementById('addPrizeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('newPrizeInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      prizes.push(val);
+      inp.value = '';
+      saveJSON(STORAGE_KEYS.prizes, prizes);
+      renderPrizeList();
+      drawWheel();
+      showToast('تمت إضافة الجائزة إلى العجلة');
+    });
+
+    document.getElementById('resetPrizesBtn').addEventListener('click', () => {
+      prizes = [...DEFAULT_PRIZES];
+      saveJSON(STORAGE_KEYS.prizes, prizes);
+      renderPrizeList();
+      drawWheel();
+      showToast('تمت استعادة الجوائز الأصلية');
+    });
+
+    // ==================== 2. RANDOM DRAW ====================
+    let drawMode = 'numbers'; // 'numbers' | 'list'
+    let drawnPool = new Set();
+    let isDrawing = false;
+    let lastDrawnLabel = '';
+
+    const modeNumbersBtn = document.getElementById('modeNumbersBtn');
+    const modeListBtn = document.getElementById('modeListBtn');
+
+    function setDrawMode(mode) {
+      drawMode = mode;
+      const isNum = mode === 'numbers';
+      document.getElementById('drawNumbersConfig').classList.toggle('hidden', !isNum);
+      document.getElementById('drawListConfig').classList.toggle('hidden', isNum);
+
+      modeNumbersBtn.className = isNum
+        ? 'px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer';
+      modeListBtn.className = !isNum
+        ? 'px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+        : 'px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer';
+    }
+    modeNumbersBtn.addEventListener('click', () => setDrawMode('numbers'));
+    modeListBtn.addEventListener('click', () => setDrawMode('list'));
+
+    document.getElementById('customNamesArea').addEventListener('input', e => {
+      const lines = e.target.value.split('\n').map(s => s.trim()).filter(Boolean);
+      document.getElementById('customNamesCount').textContent = `عدد المشاركين: ${lines.length}`;
+    });
+
+    function getAvailableCandidates() {
+      const noRepeat = document.getElementById('noRepeatChk').checked;
+      if (drawMode === 'numbers') {
+        const min = parseInt(document.getElementById('rangeMin').value, 10);
+        const max = parseInt(document.getElementById('rangeMax').value, 10);
+        if (isNaN(min) || isNaN(max) || min > max) return { error: 'يرجى إدخال نطاق أرقام صحيح (من الأصغر إلى الأكبر)' };
+        if (max - min > 10000) return { error: 'الحد الأقصى للنطاق هو 10,000 رقم' };
+        const arr = [];
+        for (let n = min; n <= max; n++) {
+          const s = String(n);
+          if (!noRepeat || !drawnPool.has(s)) arr.push(s);
+        }
+        return { list: arr };
+      } else {
+        const raw = document.getElementById('customNamesArea').value
+          .split('\n').map(s => s.trim()).filter(Boolean);
+        if (raw.length === 0) return { error: 'يرجى إدخال أسماء أو أرقام في القائمة أولاً' };
+        const arr = noRepeat ? raw.filter(item => !drawnPool.has(item)) : raw;
+        return { list: arr };
+      }
+    }
+
+    function runRandomDraw() {
+      if (isDrawing) return;
+      const { list, error } = getAvailableCandidates();
+      if (error) { showToast(error); return; }
+      const countWanted = Math.max(1, Math.min(20, parseInt(document.getElementById('winnersPerDraw').value, 10) || 1));
+      if (list.length === 0) {
+        showToast('تم سحب جميع الأرقام/الأسماء المتاحة! اضغط "تصفير المسحوبين" للبدء من جديد');
+        return;
+      }
+      const actualCount = Math.min(countWanted, list.length);
+      isDrawing = true;
+      document.getElementById('startDrawBtn').disabled = true;
+      document.getElementById('drawPostActions').classList.add('hidden');
+      document.getElementById('drawMultiDisplay').classList.add('hidden');
+      document.getElementById('drawMainDisplay').classList.remove('hidden');
+      document.getElementById('drawMainDisplay').classList.add('rolling-num');
+      document.getElementById('drawStatusText').textContent = 'جاري السحب العشوائي...';
+
+      let ticks = 0;
+      const maxTicks = 24;
+      const interval = setInterval(() => {
+        ticks++;
+        const preview = list[Math.floor(Math.random() * list.length)];
+        document.getElementById('drawMainDisplay').textContent = preview;
+        playTick(480 + ticks * 16, 0.025);
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          // Pick unique winners from list
+          const poolCopy = [...list];
+          const picked = [];
+          for (let i = 0; i < actualCount; i++) {
+            const idx = Math.floor(Math.random() * poolCopy.length);
+            picked.push(poolCopy.splice(idx, 1)[0]);
+          }
+
+          picked.forEach(item => drawnPool.add(item));
+          document.getElementById('drawnCountLabel').textContent = drawnPool.size;
+
+          const mainDisp = document.getElementById('drawMainDisplay');
+          const multiDisp = document.getElementById('drawMultiDisplay');
+          mainDisp.classList.remove('rolling-num');
+
+          if (picked.length === 1) {
+            mainDisp.textContent = picked[0];
+            lastDrawnLabel = drawMode === 'numbers' ? `رقم ${picked[0]}` : picked[0];
+          } else {
+            mainDisp.classList.add('hidden');
+            multiDisp.classList.remove('hidden');
+            multiDisp.classList.add('flex');
+            multiDisp.innerHTML = picked.map(w =>
+              `<span class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-lg font-extrabold shadow-sm animate-pop">${escapeHtml(w)}</span>`
+            ).join('');
+            lastDrawnLabel = picked.join('، ');
+          }
+
+          const prizeLabel = document.getElementById('drawPrizeLabel').value.trim() || 'فائز بالسحب العشوائي';
+          document.getElementById('drawStatusText').textContent = picked.length === 1 ? '🎉 تم اختيار الفائز!' : `🎉 تم اختيار ${picked.length} فائزين!`;
+          document.getElementById('drawPostActions').classList.remove('hidden');
+          document.getElementById('drawPostActions').classList.add('flex');
+
+          picked.forEach(w => {
+            const label = drawMode === 'numbers' ? `رقم ${w}` : w;
+            addWinnerRecord(label, prizeLabel, 'سحب عشوائي');
+          });
+
+          renderRecentDrawn();
+          playFanfare();
+          launchConfetti();
+
+          isDrawing = false;
+          document.getElementById('startDrawBtn').disabled = false;
+        }
+      }, 75);
+    }
+
+    function renderRecentDrawn() {
+      const wrap = document.getElementById('recentDrawnWrap');
+      const chips = document.getElementById('recentDrawnChips');
+      if (drawnPool.size === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      wrap.classList.remove('hidden');
+      chips.innerHTML = Array.from(drawnPool).slice(-25).reverse().map(v =>
+        `<span class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold tabular-nums">${escapeHtml(v)}</span>`
+      ).join('');
+    }
+
+    document.getElementById('startDrawBtn').addEventListener('click', runRandomDraw);
+    document.getElementById('drawAgainBtn').addEventListener('click', runRandomDraw);
+    document.getElementById('resetDrawPoolBtn').addEventListener('click', () => {
+      drawnPool.clear();
+      document.getElementById('drawnCountLabel').textContent = '0';
+      renderRecentDrawn();
+      showToast('تم تصفير قائمة المسحوبين');
+    });
+
+    document.getElementById('sendToWheelBtn').addEventListener('click', () => {
+      if (lastDrawnLabel) {
+        setActiveContestant(lastDrawnLabel);
+        switchTab('wheel');
+        showToast(`تم تجهيز عجلة الجوائز للفائز: ${lastDrawnLabel}`);
+      }
+    });
+
+    // ==================== 3. COMPETITIONS & RIDDLES ====================
+    let quizPool = [];
+    let currentQIdx = 0;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizAnswered = false;
+    let quizTimerId = null;
+    let quizTimeLeft = 30;
+    let currentShuffledChoices = [];
+
+    function getAllQuestions() {
+      return [...DEFAULT_QUESTIONS, ...customQuestions];
+    }
+
+    function buildQuizPool() {
+      const cat = document.getElementById('quizCategorySelect').value;
+      const all = getAllQuestions();
+      quizPool = cat === 'all' ? [...all] : all.filter(q => q.cat === cat);
+      // Fisher-Yates shuffle
+      for (let i = quizPool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [quizPool[i], quizPool[j]] = [quizPool[j], quizPool[i]];
+      }
+      currentQIdx = 0;
+      renderQuestion();
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerId) {
+        clearInterval(quizTimerId);
+        quizTimerId = null;
+      }
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      const total = parseInt(document.getElementById('quizTimerSelect').value, 10) || 0;
+      const badge = document.getElementById('quizTimerBadge');
+      const barWrap = document.getElementById('quizTimerBarWrap');
+      const bar = document.getElementById('quizTimerBar');
+
+      if (total <= 0) {
+        badge.textContent = '∞';
+        barWrap.classList.add('hidden');
+        return;
+      }
+      barWrap.classList.remove('hidden');
+      quizTimeLeft = total;
+      badge.textContent = `${quizTimeLeft}s`;
+      bar.style.width = '100%';
+
+      quizTimerId = setInterval(() => {
+        quizTimeLeft--;
+        badge.textContent = `${Math.max(0, quizTimeLeft)}s`;
+        bar.style.width = `${Math.max(0, (quizTimeLeft / total) * 100)}%`;
+        if (quizTimeLeft <= 5 && quizTimeLeft > 0) playTick(880, 0.02);
+        if (quizTimeLeft <= 0) {
+          stopQuizTimer();
+          if (!quizAnswered) {
+            handleRevealAnswer(true);
+          }
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      stopQuizTimer();
+      quizAnswered = false;
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.add('hidden');
+      document.getElementById('quizSpinRewardBtn').classList.add('hidden');
+
+      if (quizPool.length === 0) {
+        document.getElementById('quizCatBadge').textContent = 'لا توجد أسئلة';
+        document.getElementById('quizProgressLabel').textContent = '0 من 0';
+        document.getElementById('quizQuestionText').textContent = 'لا توجد أسئلة في هذا التصنيف حالياً. يمكنك إضافة لغز أو سؤال جديد من الزر بالأعلى.';
+        document.getElementById('quizChoicesGrid').innerHTML = '';
+        return;
+      }
+
+      const qObj = quizPool[currentQIdx % quizPool.length];
+      document.getElementById('quizCatBadge').textContent = CAT_LABELS[qObj.cat] || 'مسابقة';
+      document.getElementById('quizProgressLabel').textContent = `سؤال ${(currentQIdx % quizPool.length) + 1} من ${quizPool.length}`;
+      document.getElementById('quizQuestionText').textContent = qObj.q;
+
+      // Shuffle choices while tracking correct one
+      currentShuffledChoices = qObj.choices.map((text, idx) => ({
+        text,
+        isCorrect: idx === qObj.answer
+      }));
+      for (let i = currentShuffledChoices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [currentShuffledChoices[i], currentShuffledChoices[j]] = [currentShuffledChoices[j], currentShuffledChoices[i]];
+      }
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      const grid = document.getElementById('quizChoicesGrid');
+      grid.innerHTML = '';
+      currentShuffledChoices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.choiceIdx = idx;
+        btn.className = 'quiz-choice-btn flex items-center gap-3 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right text-sm font-bold hover:border-[var(--primary)] transition cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || idx + 1}</span>
+          <span class="flex-1">${escapeHtml(choice.text)}</span>
+        `;
+        btn.addEventListener('click', () => handleChoiceClick(idx));
+        grid.appendChild(btn);
+      });
+
+      startQuizTimer();
+    }
+
+    function handleChoiceClick(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      stopQuizTimer();
+
+      const chosen = currentShuffledChoices[idx];
+      const btns = document.querySelectorAll('.quiz-choice-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        b.classList.remove('cursor-pointer');
+        if (currentShuffledChoices[i].isCorrect) {
+          b.style.borderColor = '#10b981';
+          b.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+        } else if (i === idx && !chosen.isCorrect) {
+          b.style.borderColor = '#ef4444';
+          b.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      const title = document.getElementById('quizFeedbackTitle');
+      const hint = document.getElementById('quizFeedbackHint');
+      const rewardBtn = document.getElementById('quizSpinRewardBtn');
+
+      if (chosen.isCorrect) {
+        quizScore += 10;
+        quizStreak += 1;
+        title.textContent = '✅ إجابة صحيحة! أحسنت (+10 نقاط)';
+        hint.textContent = 'يمكنك الآن لف عجلة الجوائز كمكافأة أو الانتقال للسؤال التالي.';
+        rewardBtn.classList.remove('hidden');
+        playFanfare();
+        launchConfetti();
+      } else {
+        quizStreak = 0;
+        const correctText = currentShuffledChoices.find(c => c.isCorrect)?.text || '';
+        title.textContent = '❌ إجابة غير صحيحة';
+        hint.textContent = `الإجابة الصحيحة هي: ${correctText}`;
+        rewardBtn.classList.add('hidden');
+        playWrong();
+      }
+
+      document.getElementById('quizScore').textContent = quizScore;
+      document.getElementById('quizStreak').textContent = `${quizStreak} 🔥`;
+      fb.classList.remove('hidden');
+    }
+
+    function handleRevealAnswer(isTimeout = false) {
+      if (quizAnswered || quizPool.length === 0) return;
+      quizAnswered = true;
+      stopQuizTimer();
+      quizStreak = 0;
+      document.getElementById('quizStreak').textContent = '0 🔥';
+
+      const btns = document.querySelectorAll('.quiz-choice-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (currentShuffledChoices[i].isCorrect) {
+          b.style.borderColor = '#10b981';
+          b.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+        }
+      });
+      const correctText = currentShuffledChoices.find(c => c.isCorrect)?.text || '';
+      document.getElementById('quizFeedbackTitle').textContent = isTimeout ? '⏱️ انتهى الوقت!' : '👁️ الإجابة الصحيحة';
+      document.getElementById('quizFeedbackHint').textContent = `الإجابة هي: ${correctText}`;
+      document.getElementById('quizSpinRewardBtn').classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.remove('hidden');
+      playWrong();
+    }
+
+    document.getElementById('quizCategorySelect').addEventListener('change', buildQuizPool);
+    document.getElementById('quizTimerSelect').addEventListener('change', () => {
+      if (!quizAnswered && quizPool.length > 0) startQuizTimer();
+    });
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+      currentQIdx++;
+      renderQuestion();
+    });
+    document.getElementById('shuffleQuestionBtn').addEventListener('click', () => {
+      currentQIdx = Math.floor(Math.random() * Math.max(1, quizPool.length));
+      renderQuestion();
+    });
+    document.getElementById('revealAnswerBtn').addEventListener('click', () => handleRevealAnswer(false));
+    document.getElementById('quizSpinRewardBtn').addEventListener('click', () => {
+      switchTab('wheel');
+      showToast('🎉 مبروك الإجابة الصحيحة! لف عجلة الجوائز الآن');
+    });
+
+    // Add Custom Question
+    const addQForm = document.getElementById('addQuestionForm');
+    document.getElementById('toggleAddQuestionBtn').addEventListener('click', () => {
+      addQForm.classList.toggle('hidden');
+    });
+    document.getElementById('closeAddQuestionBtn').addEventListener('click', () => {
+      addQForm.classList.add('hidden');
+    });
+    addQForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = document.getElementById('customQText').value.trim();
+      const c = document.getElementById('customQCorrect').value.trim();
+      const w1 = document.getElementById('customQWrong1').value.trim();
+      const w2 = document.getElementById('customQWrong2').value.trim();
+      const w3 = document.getElementById('customQWrong3').value.trim();
+      if (!q || !c || !w1 || !w2 || !w3) return;
+      customQuestions.push({ cat: 'custom', q, choices: [c, w1, w2, w3], answer: 0 });
+      saveJSON(STORAGE_KEYS.customQs, customQuestions);
+      addQForm.reset();
+      addQForm.classList.add('hidden');
+      document.getElementById('quizCategorySelect').value = 'custom';
+      buildQuizPool();
+      showToast('تم حفظ السؤال في "أسئلتي المضافة"');
+    });
+
+    // ==================== 4. WINNERS LOG ====================
+    function addWinnerRecord(name, prize, source) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+      winners.unshift({
+        id: Date.now() + Math.random(),
+        name,
+        prize,
+        source,
+        time: timeStr
+      });
+      saveJSON(STORAGE_KEYS.winners, winners);
+      renderWinners();
+    }
+
+    function renderWinners() {
+      document.getElementById('winnersCountBadge').textContent = winners.length;
+      const empty = document.getElementById('winnersEmptyState');
+      const wrap = document.getElementById('winnersTableWrap');
+      const tbody = document.getElementById('winnersTbody');
+
+      if (winners.length === 0) {
+        empty.classList.remove('hidden');
+        wrap.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      wrap.classList.remove('hidden');
+      tbody.innerHTML = winners.map((w, i) => `
+        <tr class="hover:bg-[var(--secondary)]/50">
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums">${i + 1}</td>
+          <td class="py-2.5 px-3 font-bold">${escapeHtml(w.name)}</td>
+          <td class="py-2.5 px-3 font-bold text-[var(--primary)]">${escapeHtml(w.prize)}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${escapeHtml(w.source)}</td>
+          <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums">${escapeHtml(w.time)}</td>
+          <td class="py-2.5 px-3">
+            <button type="button" data-del-winner="${i}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">✕</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-del-winner]').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const i = Number(e.target.dataset.delWinner);
+          winners.splice(i, 1);
+          saveJSON(STORAGE_KEYS.winners, winners);
+          renderWinners();
+        });
+      });
+    }
+
+    document.getElementById('copyWinnersBtn').addEventListener('click', () => {
+      if (winners.length === 0) { showToast('السجل فارغ'); return; }
+      const text = winners.map((w, i) => `${i + 1}. ${w.name} — ${w.prize} (${w.source} - ${w.time})`).join('\n');
+      navigator.clipboard?.writeText(text).then(() => showToast('تم نسخ سجل الفائزين')).catch(() => showToast('تعذر النسخ التلقائي'));
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (winners.length === 0) { showToast('السجل فارغ'); return; }
+      const header = 'الرقم,الفائز,الجائزة,المصدر,الوقت\n';
+      const rows = winners.map((w, i) => `${i + 1},"${w.name.replace(/"/g, '""')}","${w.prize.replace(/"/g, '""')}","${w.source}","${w.time}"`).join('\n');
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'winners_log.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('clearWinnersBtn').addEventListener('click', () => {
+      if (winners.length === 0) return;
+      winners = [];
+      saveJSON(STORAGE_KEYS.winners, winners);
+      renderWinners();
+      showToast('تم مسح سجل الفائزين');
+    });
+
+    // ==================== HELPERS & INIT ====================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    renderPrizeList();
+    drawWheel();
+    buildQuizPool();
+    renderWinners();
+  </script>
+</body>
+</html>
