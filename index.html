@@ -1,300 +1,383 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سحوبات وجوائز | برنامج المسابقات والألغاز</title>
-  <meta name="description" content="موقع متكامل للسحوبات العشوائية للأرقام والأسماء، عجلة الحظ والجوائز، وبرنامج المسابقات والألغاز التفاعلي." />
+  <meta name="description" content="منصة احترافية للسحوبات العشوائية، عجلة الحظ والجوائز الكبرى، وبرنامج المسابقات والألغاز التفاعلي." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --background: #f8fafc;
-      --card: #ffffff;
-      --border: #e2e8f0;
-      --foreground: #0f172a;
-      --muted-foreground: #64748b;
-      --primary: #0ea5e9;
-      --primary-foreground: #ffffff;
-      --secondary: #f1f5f9;
-      --secondary-foreground: #0f172a;
-      --link: #0284c7;
-      --error: #ef4444;
+    :root,
+    [data-theme="dark"] {
+      --bg: #0b1118;
+      --surface: #121b26;
+      --surface-elevated: #182332;
+      --surface-hover: #1e2c3e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #d9a441;
+      --gold-bright: #f0c05a;
+      --gold-fg: #0b1118;
+      --gold-soft: rgba(217, 164, 65, 0.13);
+      --emerald: #10b981;
+      --danger: #ef4444;
+      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #0f172a;
-        --card: #1e293b;
-        --border: #334155;
-        --foreground: #f8fafc;
-        --muted-foreground: #94a3b8;
-        --primary: #38bdf8;
-        --primary-foreground: #0f172a;
-        --secondary: #334155;
-        --secondary-foreground: #f8fafc;
-        --link: #38bdf8;
-        --error: #f87171;
-      }
+
+    [data-theme="light"] {
+      --bg: #f5f3ee;
+      --surface: #ffffff;
+      --surface-elevated: #faf8f4;
+      --surface-hover: #f0ece3;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --fg: #0f172a;
+      --muted: #64748b;
+      --gold: #b8811c;
+      --gold-bright: #d49a2a;
+      --gold-fg: #ffffff;
+      --gold-soft: rgba(184, 129, 28, 0.11);
+      --emerald: #059669;
+      --danger: #dc2626;
+      --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.12);
     }
-  </style>
-  <style>
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Arabic UI Display', system-ui, -apple-system, sans-serif;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, 'Noto Sans Arabic', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(217, 164, 65, 0.10), transparent 65%);
+      background-attachment: fixed;
     }
+
+    .studio-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .studio-inset {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+      color: var(--gold-fg);
+      font-weight: 800;
+      box-shadow: 0 6px 18px -6px rgba(217, 164, 65, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-gold:active:not(:disabled) { transform: scale(0.97); }
+    .btn-gold:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-ghost {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
     .tab-btn {
+      position: relative;
+      color: var(--muted);
+      font-weight: 700;
       transition: all 0.2s ease;
     }
+    .tab-btn:hover {
+      color: var(--fg);
+      background-color: var(--surface-elevated);
+    }
     .tab-btn[aria-selected="true"] {
-      background-color: var(--primary);
-      color: var(--primary-foreground);
-      font-weight: 700;
+      background-color: var(--gold-soft);
+      color: var(--gold-bright);
+      border-color: rgba(217, 164, 65, 0.32);
     }
-    .tab-btn[aria-selected="false"] {
-      color: var(--muted-foreground);
+    [data-theme="light"] .tab-btn[aria-selected="true"] {
+      color: var(--gold);
     }
-    .tab-btn[aria-selected="false"]:hover {
-      background-color: var(--secondary);
-      color: var(--foreground);
+
+    .studio-input {
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .studio-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-soft);
+    }
+
     @keyframes popIn {
-      0% { transform: scale(0.86); opacity: 0; }
-      70% { transform: scale(1.03); opacity: 1; }
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
-    .animate-pop {
-      animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    @keyframes pulseNumber {
+    .animate-pop { animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pulseNum {
       0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.06); }
+      50% { transform: scale(1.05); }
     }
-    .rolling-num {
-      animation: pulseNumber 0.16s ease-in-out infinite;
-    }
+    .rolling-num { animation: pulseNum 0.15s ease-in-out infinite; }
+
     .confetti-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 60;
+      z-index: 80;
     }
-    /* Custom thin scrollbar */
+
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+<body class="antialiased min-h-screen flex flex-col">
   <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--surface) 88%, transparent); border-color: var(--border);">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md" style="background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--gold-fg);">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
-            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+            <path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.8 4.8M13.6 13.6l4.8 4.8M18.4 5.6l-4.8 4.8M10.4 13.6l-4.8 4.8" />
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">سحوبات وجوائز | برنامج المسابقات والألغاز</h1>
-          <p class="text-xs text-[var(--muted-foreground)] truncate">عجلة الحظ • سحب أرقام عشوائي • مسابقات وألغاز تفاعلية</p>
+          <h1 class="text-base sm:text-lg font-black tracking-tight truncate">سحوبات وجوائز | برنامج المسابقات والألغاز</h1>
+          <p class="text-xs truncate" style="color: var(--muted);">منصة السحوبات العشوائية • عجلة الجوائز الكبرى • المسابقات التفاعلية</p>
         </div>
       </div>
 
+      <!-- Header Utility Controls -->
       <div class="flex items-center gap-2">
-        <span id="activeContestantPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold border border-[var(--border)]">
-          <span>المتسابق الحالي:</span>
-          <strong id="activeContestantLabel"></strong>
-          <button id="clearContestantBtn" type="button" class="mr-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)]" title="إلغاء">✕</button>
+        <span id="activeContestantPill" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold studio-inset">
+          <span style="color: var(--muted);">المتسابق:</span>
+          <strong id="activeContestantLabel" style="color: var(--gold-bright);"></strong>
+          <button id="clearContestantBtn" type="button" class="mr-1 opacity-70 hover:opacity-100 cursor-pointer" title="إلغاء">✕</button>
         </span>
-        <button id="soundToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 transition cursor-pointer" title="تشغيل أو كتم الصوت">
+
+        <button id="themeToggleBtn" type="button" class="btn-ghost inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer" title="تبديل المظهر الفاتح / الداكن">
+          <span id="themeIcon">☀️</span>
+          <span class="hidden md:inline" id="themeText">فاتح</span>
+        </button>
+
+        <button id="soundToggleBtn" type="button" class="btn-ghost inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer" title="تشغيل أو كتم الصوت">
           <span id="soundIcon">🔊</span>
-          <span id="soundText" class="hidden sm:inline">الصوت مفعل</span>
+          <span class="hidden sm:inline" id="soundText">الصوت</span>
+        </button>
+
+        <button id="fullscreenBtn" type="button" class="btn-ghost hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer" title="وضع العرض بملء الشاشة">
+          <span>⛶</span>
+          <span class="hidden md:inline">ملء الشاشة</span>
         </button>
       </div>
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="max-w-6xl mx-auto px-4 pb-2.5 flex items-center gap-2 overflow-x-auto whitespace-nowrap" role="tablist" aria-label="أقسام الموقع">
-      <button id="tab-wheel" role="tab" aria-selected="true" aria-controls="panel-wheel" data-tab="wheel" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+    <nav class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap" role="tablist" aria-label="أقسام الموقع">
+      <button id="tab-wheel" role="tab" aria-selected="true" aria-controls="panel-wheel" data-tab="wheel" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm border border-transparent cursor-pointer">
         🎡 عجلة الجوائز
       </button>
-      <button id="tab-draw" role="tab" aria-selected="false" aria-controls="panel-draw" data-tab="draw" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+      <button id="tab-draw" role="tab" aria-selected="false" aria-controls="panel-draw" data-tab="draw" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm border border-transparent cursor-pointer">
         🎲 سحب الأرقام والأسماء
       </button>
-      <button id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer">
+      <button id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" data-tab="quiz" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm border border-transparent cursor-pointer">
         🧩 المسابقات والألغاز
       </button>
-      <button id="tab-winners" role="tab" aria-selected="false" aria-controls="panel-winners" data-tab="winners" class="tab-btn px-4 py-2 rounded-lg text-sm cursor-pointer flex items-center gap-1.5">
+      <button id="tab-winners" role="tab" aria-selected="false" aria-controls="panel-winners" data-tab="winners" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm border border-transparent cursor-pointer flex items-center gap-1.5">
         <span>🏆 سجل الفائزين</span>
-        <span id="winnersCountBadge" class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--secondary)] text-[var(--foreground)] font-bold">0</span>
+        <span id="winnersCountBadge" class="px-2 py-0.5 rounded-full text-xs font-extrabold tabular-nums" style="background-color: var(--gold-soft); color: var(--gold-bright);">0</span>
       </button>
     </nav>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">
+  <!-- ==================== MAIN ==================== -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
 
     <!-- ==================== PANEL 1: PRIZE WHEEL ==================== -->
-    <section id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section id="panel-wheel" role="tabpanel" aria-labelledby="tab-wheel" class="space-y-6">
 
+      <!-- Grand Prizes Strip -->
+      <div class="studio-card rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold">جوائز السحب الكبرى والنقدية</span>
+            <span class="text-xs px-2 py-0.5 rounded-lg font-bold" style="background-color: var(--gold-soft); color: var(--gold-bright);" id="totalPrizesPill">11 جائزة</span>
+          </div>
+          <span class="text-xs" style="color: var(--muted);">جميع الجوائز مفعلة داخل العجلة ويمكن تعديلها أدناه</span>
+        </div>
+        <div id="prizesShowcaseStrip" class="flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Wheel Stage -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col items-center">
-          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="lg:col-span-7 studio-card rounded-3xl p-5 sm:p-7 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <h2 class="text-base font-bold">عجلة الحظ والجوائز</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">اضغط على زر الدوران لاختيار جائزة عشوائية</p>
+              <h2 class="text-lg font-black">عجلة الحظ والجوائز</h2>
+              <p class="text-xs" style="color: var(--muted);">اضغط على العجلة أو زر الدوران لاختيار جائزة المتسابق</p>
             </div>
-            <div class="flex items-center gap-2">
-              <input id="wheelWinnerInput" type="text" placeholder="اسم أو رقم الفائز (اختياري)" class="px-3 py-1.5 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] w-44 sm:w-52" />
-            </div>
+            <input id="wheelWinnerInput" type="text" placeholder="اسم أو رقم الفائز (اختياري)" class="studio-input px-3.5 py-2 text-xs rounded-xl w-full sm:w-52 font-semibold" />
           </div>
 
-          <!-- Wheel Canvas Wrapper -->
-          <div class="relative flex items-center justify-center w-full max-w-[400px] aspect-square my-1">
-            <!-- Top Pointer -->
-            <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-md pointer-events-none" aria-hidden="true">
-              <svg width="36" height="40" viewBox="0 0 36 40">
-                <path d="M18 38 L4 8 Q18 0 32 8 Z" fill="#ef4444" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
-                <circle cx="18" cy="11" r="4" fill="#ffffff" />
+          <!-- Wheel Canvas Container -->
+          <div class="relative flex items-center justify-center w-full max-w-[440px] aspect-square my-1">
+            <!-- Metallic Gold/Crimson Pointer -->
+            <div id="wheelPointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-lg pointer-events-none transition-transform duration-75" aria-hidden="true">
+              <svg width="40" height="46" viewBox="0 0 40 46">
+                <path d="M20 44 L5 10 Q20 1 35 10 Z" fill="#dc2626" stroke="#f0c05a" stroke-width="2.5" stroke-linejoin="round" />
+                <circle cx="20" cy="13" r="4.5" fill="#f8fafc" />
               </svg>
             </div>
             <canvas id="wheelCanvas" class="w-full h-full cursor-pointer select-none"></canvas>
           </div>
 
-          <!-- Spin Result Banner -->
-          <div id="wheelResultBox" class="hidden w-full mt-4 p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-center animate-pop">
-            <p class="text-xs text-[var(--muted-foreground)] mb-1">🎉 مبروك! الجائزة هي:</p>
-            <p id="wheelResultText" class="text-2xl font-extrabold text-[var(--primary)]"></p>
-            <p id="wheelResultSub" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+          <!-- Inline Win Banner -->
+          <div id="wheelResultBox" class="hidden w-full mt-5 p-4 rounded-2xl studio-inset text-center animate-pop" style="border-color: rgba(217, 164, 65, 0.35);">
+            <p class="text-xs font-bold mb-1" style="color: var(--muted);">🎉 مبروك! الجائزة الفائزة هي:</p>
+            <p id="wheelResultText" class="text-2xl sm:text-3xl font-black" style="color: var(--gold-bright);"></p>
+            <p id="wheelResultSub" class="text-xs font-semibold mt-1" style="color: var(--muted);"></p>
           </div>
 
-          <!-- Spin Controls -->
-          <div class="w-full mt-4 flex flex-wrap items-center justify-center gap-3">
-            <button id="spinBtn" type="button" class="px-7 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm shadow-sm hover:opacity-95 active:scale-95 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          <!-- Spin Action Bar -->
+          <div class="w-full mt-5 flex flex-wrap items-center justify-center gap-4">
+            <button id="spinBtn" type="button" class="btn-gold px-9 py-3.5 rounded-2xl text-sm sm:text-base cursor-pointer">
               🎯 لف العجلة الآن
             </button>
-            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
-              <input id="removeAfterWinChk" type="checkbox" class="accent-[var(--primary)] w-4 h-4 rounded" />
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none" style="color: var(--muted);">
+              <input id="removeAfterWinChk" type="checkbox" class="w-4 h-4 rounded accent-[#d9a441]" />
               إزالة الجائزة بعد الفوز بها
             </label>
           </div>
         </div>
 
-        <!-- Wheel Prizes Editor -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <!-- Wheel Prizes Manager -->
+        <div class="lg:col-span-5 studio-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold">قائمة الجوائز (<span id="prizeCountLabel">7</span>)</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">يمكنك إضافة أو تعديل أو حذف أي جائزة</p>
+              <h3 class="text-base font-extrabold">إدارة الجوائز (<span id="prizeCountLabel">11</span>)</h3>
+              <p class="text-xs" style="color: var(--muted);">عدّل أي اسم مباشرة أو أضف جوائز جديدة</p>
             </div>
-            <button id="resetPrizesBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 cursor-pointer">
-              استعادة الافتراضي
+            <button id="resetPrizesBtn" type="button" class="btn-ghost px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+              استعادة الكل
             </button>
           </div>
 
-          <!-- Add Prize Form -->
           <form id="addPrizeForm" class="flex gap-2">
-            <input id="newPrizeInput" type="text" placeholder="أضف جائزة جديدة (مثلاً: ٥٠ ريال، سماعة...)" class="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-            <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 cursor-pointer shrink-0">
+            <input id="newPrizeInput" type="text" placeholder="أضف جائزة جديدة (مثلاً: آيفون، ٥٠ ريال...)" class="studio-input flex-1 min-w-0 px-3.5 py-2.5 text-xs rounded-xl font-semibold" />
+            <button type="submit" class="btn-gold px-4 py-2.5 rounded-xl text-xs cursor-pointer shrink-0">
               + إضافة
             </button>
           </form>
 
-          <!-- Prize Items List -->
-          <ul id="prizeList" class="space-y-2 max-h-[340px] overflow-y-auto pl-1"></ul>
+          <ul id="prizeList" class="space-y-2 max-h-[390px] overflow-y-auto pl-1"></ul>
         </div>
       </div>
     </section>
 
     <!-- ==================== PANEL 2: RANDOM DRAW ==================== -->
-    <section id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Draw Configuration -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-5 studio-card rounded-3xl p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold">إعدادات السحب العشوائي</h2>
-            <div class="inline-flex rounded-lg bg-[var(--secondary)] p-0.5 border border-[var(--border)]">
-              <button id="modeNumbersBtn" type="button" class="px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">نطاق أرقام</button>
-              <button id="modeListBtn" type="button" class="px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">قائمة أسماء</button>
+            <h2 class="text-base font-extrabold">إعدادات السحب العشوائي</h2>
+            <div class="inline-flex rounded-xl p-1 studio-inset">
+              <button id="modeNumbersBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer btn-gold">نطاق أرقام</button>
+              <button id="modeListBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer" style="color: var(--muted);">قائمة أسماء</button>
             </div>
           </div>
 
-          <!-- Number Range Mode -->
-          <div id="drawNumbersConfig" class="space-y-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label for="rangeMin" class="block text-xs text-[var(--muted-foreground)] mb-1">من رقم</label>
-                <input id="rangeMin" type="number" value="1" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-              </div>
-              <div>
-                <label for="rangeMax" class="block text-xs text-[var(--muted-foreground)] mb-1">إلى رقم</label>
-                <input id="rangeMax" type="number" value="100" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
-              </div>
+          <!-- Number Range -->
+          <div id="drawNumbersConfig" class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="rangeMin" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">من رقم</label>
+              <input id="rangeMin" type="number" value="1" class="studio-input w-full px-3.5 py-2.5 text-sm font-bold rounded-xl" />
+            </div>
+            <div>
+              <label for="rangeMax" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">إلى رقم</label>
+              <input id="rangeMax" type="number" value="100" class="studio-input w-full px-3.5 py-2.5 text-sm font-bold rounded-xl" />
             </div>
           </div>
 
-          <!-- Custom List Mode -->
+          <!-- Custom Names -->
           <div id="drawListConfig" class="hidden space-y-2">
-            <label for="customNamesArea" class="block text-xs text-[var(--muted-foreground)]">أدخل الأسماء أو الأرقام (كل مشارك في سطر مستقل)</label>
-            <textarea id="customNamesArea" rows="6" placeholder="أحمد محمد&#10;سارة علي&#10;خالد العتيبي&#10;نورة القحطاني&#10;عبدالله الشمري" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
-            <p id="customNamesCount" class="text-xs text-[var(--muted-foreground)]">عدد المشاركين: 0</p>
+            <label for="customNamesArea" class="block text-xs font-bold" style="color: var(--muted);">أدخل الأسماء أو الأرقام (كل مشارك في سطر)</label>
+            <textarea id="customNamesArea" rows="6" placeholder="أحمد محمد&#10;سارة علي&#10;خالد العتيبي&#10;نورة القحطاني&#10;عبدالله الشمري" class="studio-input w-full px-3.5 py-2.5 text-xs rounded-xl font-semibold"></textarea>
+            <p id="customNamesCount" class="text-xs font-semibold" style="color: var(--muted);">عدد المشاركين: 0</p>
           </div>
 
           <!-- Shared Options -->
-          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]">
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t" style="border-color: var(--border);">
             <div>
-              <label for="winnersPerDraw" class="block text-xs text-[var(--muted-foreground)] mb-1">عدد الفائزين بالسحب</label>
-              <input id="winnersPerDraw" type="number" min="1" max="20" value="1" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <label for="winnersPerDraw" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">عدد الفائزين</label>
+              <input id="winnersPerDraw" type="number" min="1" max="20" value="1" class="studio-input w-full px-3.5 py-2.5 text-sm font-bold rounded-xl" />
             </div>
             <div>
-              <label for="drawPrizeLabel" class="block text-xs text-[var(--muted-foreground)] mb-1">جائزة السحب (اختياري)</label>
-              <input id="drawPrizeLabel" type="text" placeholder="مثلاً: ساعة سمارت" class="w-full px-3 py-2 text-sm rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+              <label for="drawPrizeLabel" class="block text-xs font-bold mb-1.5" style="color: var(--muted);">الجائزة (اختياري)</label>
+              <input id="drawPrizeLabel" type="text" placeholder="مثلاً: سماعة ايربودز" class="studio-input w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl" />
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
-              <input id="noRepeatChk" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+            <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer select-none" style="color: var(--muted);">
+              <input id="noRepeatChk" type="checkbox" checked class="w-4 h-4 rounded accent-[#d9a441]" />
               عدم تكرار الفائزين السابقين
             </label>
-            <button id="resetDrawPoolBtn" type="button" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">
+            <button id="resetDrawPoolBtn" type="button" class="text-xs font-bold hover:underline cursor-pointer" style="color: var(--gold-bright);">
               تصفير المسحوبين (<span id="drawnCountLabel">0</span>)
             </button>
           </div>
 
-          <button id="startDrawBtn" type="button" class="w-full py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-extrabold text-sm shadow-sm hover:opacity-95 active:scale-[0.99] transition cursor-pointer">
+          <button id="startDrawBtn" type="button" class="btn-gold w-full py-3.5 rounded-2xl text-sm cursor-pointer">
             🎲 ابدأ السحب العشوائي
           </button>
         </div>
 
-        <!-- Draw Stage -->
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 flex flex-col items-center justify-center min-h-[380px] text-center space-y-5">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]" id="drawStatusText">جاهز للسحب العشوائي</div>
+        <!-- Draw Display Stage -->
+        <div class="lg:col-span-7 studio-card rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center min-h-[410px] text-center space-y-6">
+          <div class="text-xs font-extrabold tracking-wide uppercase" style="color: var(--muted);" id="drawStatusText">جاهز للسحب العشوائي</div>
 
-          <div id="drawDisplayBox" class="w-full max-w-md min-h-[150px] rounded-2xl bg-[var(--background)] border-2 border-[var(--border)] flex flex-col items-center justify-center p-6 shadow-inner">
-            <div id="drawMainDisplay" class="text-5xl sm:text-6xl font-black tracking-wider text-[var(--primary)] tabular-nums">
+          <div id="drawDisplayBox" class="w-full max-w-md min-h-[170px] rounded-3xl studio-inset flex flex-col items-center justify-center p-6" style="border-width: 2px; border-color: rgba(217, 164, 65, 0.28);">
+            <div id="drawMainDisplay" class="text-6xl sm:text-7xl font-black tracking-wider tabular-nums" style="color: var(--gold-bright);">
               ؟
             </div>
-            <div id="drawMultiDisplay" class="hidden flex-wrap items-center justify-center gap-2 mt-2"></div>
+            <div id="drawMultiDisplay" class="hidden flex-wrap items-center justify-center gap-2.5 mt-2"></div>
           </div>
 
-          <!-- Action to Spin Wheel for Drawn Winner -->
           <div id="drawPostActions" class="hidden flex-wrap items-center justify-center gap-3 animate-pop">
-            <button id="sendToWheelBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+            <button id="sendToWheelBtn" type="button" class="btn-gold px-6 py-3 rounded-xl text-xs cursor-pointer">
               🎡 لف عجلة الجوائز لهذا الفائز
             </button>
-            <button id="drawAgainBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+            <button id="drawAgainBtn" type="button" class="btn-ghost px-5 py-3 rounded-xl text-xs font-bold cursor-pointer">
               🔄 سحب رقم آخر
             </button>
           </div>
 
-          <!-- Recent Drawn Chips -->
-          <div id="recentDrawnWrap" class="hidden w-full pt-4 border-t border-[var(--border)] text-right">
-            <p class="text-xs text-[var(--muted-foreground)] mb-2">آخر الأرقام/الأسماء المسحوبة في هذه الجلسة:</p>
+          <div id="recentDrawnWrap" class="hidden w-full pt-4 border-t text-right" style="border-color: var(--border);">
+            <p class="text-xs font-bold mb-2" style="color: var(--muted);">آخر المسحوبين في هذه الجلسة:</p>
             <div id="recentDrawnChips" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
@@ -303,10 +386,10 @@
 
     <!-- ==================== PANEL 3: COMPETITIONS & RIDDLES ==================== -->
     <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="hidden space-y-5">
-      <!-- Top Bar: Categories, Mode & Score -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+      <!-- Top Control Strip -->
+      <div class="studio-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <select id="quizCategorySelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+          <select id="quizCategorySelect" class="studio-input px-3.5 py-2 text-xs font-bold rounded-xl cursor-pointer">
             <option value="all">جميع التصنيفات</option>
             <option value="riddles">ألغاز ذكاء</option>
             <option value="general">ثقافة عامة</option>
@@ -315,107 +398,103 @@
             <option value="custom">أسئلتي المضافة</option>
           </select>
 
-          <select id="quizTimerSelect" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+          <select id="quizTimerSelect" class="studio-input px-3.5 py-2 text-xs font-bold rounded-xl cursor-pointer">
             <option value="30">مؤقت: 30 ثانية</option>
             <option value="15">مؤقت: 15 ثانية</option>
             <option value="0">بدون مؤقت</option>
           </select>
 
-          <button id="toggleAddQuestionBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+          <button id="toggleAddQuestionBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
             + إضافة لغز / سؤال
           </button>
         </div>
 
-        <div class="flex items-center gap-4 text-xs font-bold">
+        <div class="flex items-center gap-4 text-xs font-extrabold">
           <div class="flex items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">النقاط:</span>
-            <span id="quizScore" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--primary)] tabular-nums">0</span>
+            <span style="color: var(--muted);">النقاط:</span>
+            <span id="quizScore" class="px-2.5 py-1 rounded-lg tabular-nums" style="background-color: var(--gold-soft); color: var(--gold-bright);">0</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="text-[var(--muted-foreground)]">السلسلة:</span>
-            <span id="quizStreak" class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--foreground)] tabular-nums">0 🔥</span>
+            <span style="color: var(--muted);">السلسلة:</span>
+            <span id="quizStreak" class="px-2.5 py-1 rounded-lg studio-inset tabular-nums">0 🔥</span>
           </div>
         </div>
       </div>
 
-      <!-- Add Custom Question Drawer -->
-      <form id="addQuestionForm" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3 animate-pop">
+      <!-- Add Question Drawer -->
+      <form id="addQuestionForm" class="hidden studio-card rounded-2xl p-5 space-y-3 animate-pop">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold">إضافة لغز أو سؤال جديد للبرنامج</h3>
-          <button id="closeAddQuestionBtn" type="button" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">إغلاق ✕</button>
+          <h3 class="text-sm font-extrabold">إضافة لغز أو سؤال جديد للبرنامج</h3>
+          <button id="closeAddQuestionBtn" type="button" class="text-xs font-bold cursor-pointer" style="color: var(--muted);">إغلاق ✕</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">نص السؤال أو اللغز</label>
-            <input id="customQText" type="text" required placeholder="مثال: ما هو الشيء الذي يكتب ولا يقرأ؟" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">نص السؤال أو اللغز</label>
+            <input id="customQText" type="text" required placeholder="مثال: ما هو الشيء الذي يكتب ولا يقرأ؟" class="studio-input w-full px-3.5 py-2 text-xs rounded-xl font-semibold" />
           </div>
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">الخيار الصحيح</label>
-            <input id="customQCorrect" type="text" required placeholder="القلم" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <label class="block text-xs font-bold mb-1" style="color: var(--emerald);">الإجابة الصحيحة</label>
+            <input id="customQCorrect" type="text" required placeholder="القلم" class="studio-input w-full px-3.5 py-2 text-xs rounded-xl font-semibold" />
           </div>
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 1</label>
-            <input id="customQWrong1" type="text" required placeholder="الكتاب" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">خيار خاطئ 1</label>
+            <input id="customQWrong1" type="text" required placeholder="الكتاب" class="studio-input w-full px-3.5 py-2 text-xs rounded-xl font-semibold" />
           </div>
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 2</label>
-            <input id="customQWrong2" type="text" required placeholder="السبورة" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">خيار خاطئ 2</label>
+            <input id="customQWrong2" type="text" required placeholder="السبورة" class="studio-input w-full px-3.5 py-2 text-xs rounded-xl font-semibold" />
           </div>
           <div>
-            <label class="block text-xs text-[var(--muted-foreground)] mb-1">خيار خاطئ 3</label>
-            <input id="customQWrong3" type="text" required placeholder="الدفتر" class="w-full px-3 py-2 text-xs rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            <label class="block text-xs font-bold mb-1" style="color: var(--muted);">خيار خاطئ 3</label>
+            <input id="customQWrong3" type="text" required placeholder="الدفتر" class="studio-input w-full px-3.5 py-2 text-xs rounded-xl font-semibold" />
           </div>
         </div>
         <div class="flex justify-end">
-          <button type="submit" class="px-5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">حفظ السؤال</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs cursor-pointer">حفظ السؤال</button>
         </div>
       </form>
 
-      <!-- Quiz Card -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 space-y-5">
+      <!-- Main Quiz Stage -->
+      <div class="studio-card rounded-3xl p-6 sm:p-8 space-y-6">
         <div class="flex items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-2">
-            <span id="quizCatBadge" class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-bold">ألغاز ذكاء</span>
-            <span id="quizProgressLabel" class="text-[var(--muted-foreground)]">سؤال 1 من 20</span>
+          <div class="flex items-center gap-2.5">
+            <span id="quizCatBadge" class="px-3 py-1 rounded-lg font-extrabold" style="background-color: var(--gold-soft); color: var(--gold-bright);">ألغاز ذكاء</span>
+            <span id="quizProgressLabel" class="font-bold" style="color: var(--muted);">سؤال 1 من 24</span>
           </div>
-          <div id="quizTimerBadge" class="font-mono font-bold text-sm tabular-nums text-[var(--primary)]">30s</div>
+          <div id="quizTimerBadge" class="font-mono font-black text-base tabular-nums" style="color: var(--gold-bright);">30s</div>
         </div>
 
-        <!-- Timer Progress Bar -->
-        <div id="quizTimerBarWrap" class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
-          <div id="quizTimerBar" class="h-full bg-[var(--primary)] transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        <div id="quizTimerBarWrap" class="w-full h-2 rounded-full overflow-hidden studio-inset">
+          <div id="quizTimerBar" class="h-full transition-all duration-1000 ease-linear" style="width: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright));"></div>
         </div>
 
-        <!-- Question Text -->
-        <div class="py-3 text-center">
-          <h2 id="quizQuestionText" class="text-xl sm:text-2xl font-extrabold leading-relaxed"></h2>
+        <div class="py-4 text-center">
+          <h2 id="quizQuestionText" class="text-xl sm:text-2xl font-black leading-relaxed"></h2>
         </div>
 
-        <!-- Choices Grid -->
-        <div id="quizChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="quizChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-        <!-- Feedback & Next Controls -->
-        <div id="quizFeedbackBox" class="hidden p-4 rounded-xl bg-[var(--secondary)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3 animate-pop">
+        <!-- Feedback Banner -->
+        <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl studio-inset flex flex-wrap items-center justify-between gap-3 animate-pop">
           <div class="space-y-0.5">
-            <p id="quizFeedbackTitle" class="text-sm font-extrabold"></p>
-            <p id="quizFeedbackHint" class="text-xs text-[var(--muted-foreground)]"></p>
+            <p id="quizFeedbackTitle" class="text-sm font-black"></p>
+            <p id="quizFeedbackHint" class="text-xs font-semibold" style="color: var(--muted);"></p>
           </div>
           <div class="flex items-center gap-2">
-            <button id="quizSpinRewardBtn" type="button" class="hidden px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 cursor-pointer">
+            <button id="quizSpinRewardBtn" type="button" class="hidden btn-gold px-4 py-2.5 rounded-xl text-xs cursor-pointer">
               🎡 لف عجلة الجوائز!
             </button>
-            <button id="nextQuestionBtn" type="button" class="px-4 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold hover:bg-[var(--background)] cursor-pointer">
+            <button id="nextQuestionBtn" type="button" class="btn-ghost px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
               السؤال التالي ←
             </button>
           </div>
         </div>
 
-        <!-- Bottom Action Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border)]">
-          <button id="revealAnswerBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t" style="border-color: var(--border);">
+          <button id="revealAnswerBtn" type="button" class="btn-ghost px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
             👁️ إظهار الإجابة الصحيحة
           </button>
-          <button id="shuffleQuestionBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+          <button id="shuffleQuestionBtn" type="button" class="btn-ghost px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
             🔀 سؤال عشوائي آخر
           </button>
         </div>
@@ -424,50 +503,69 @@
 
     <!-- ==================== PANEL 4: WINNERS LOG ==================== -->
     <section id="panel-winners" role="tabpanel" aria-labelledby="tab-winners" class="hidden space-y-4">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+      <div class="studio-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold">سجل الفائزين والسحوبات</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">يتم حفظ جميع الفائزين تلقائياً في المتصفح</p>
+            <h2 class="text-base font-extrabold">سجل الفائزين والسحوبات</h2>
+            <p class="text-xs" style="color: var(--muted);">يتم حفظ جميع الفائزين تلقائياً في المتصفح مع إمكانية التصدير</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button id="copyWinnersBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            <button id="copyWinnersBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
               📋 نسخ السجل
             </button>
-            <button id="exportCsvBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            <button id="exportCsvBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
               ⬇️ تصدير CSV
             </button>
-            <button id="clearWinnersBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-[var(--error)] border border-[var(--border)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            <button id="clearWinnersBtn" type="button" class="btn-ghost px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer" style="color: var(--danger);">
               🗑️ مسح السجل
             </button>
           </div>
         </div>
 
-        <div id="winnersEmptyState" class="py-12 text-center text-sm text-[var(--muted-foreground)]">
+        <div id="winnersEmptyState" class="py-14 text-center text-sm font-semibold" style="color: var(--muted);">
           لا يوجد فائزون مسجلون حتى الآن. ابدأ بلف عجلة الجوائز أو إجراء سحب عشوائي!
         </div>
 
         <div id="winnersTableWrap" class="hidden overflow-x-auto">
           <table class="w-full text-right text-xs border-collapse">
             <thead>
-              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                <th class="py-2.5 px-3 font-semibold">#</th>
-                <th class="py-2.5 px-3 font-semibold">الفائز / الرقم</th>
-                <th class="py-2.5 px-3 font-semibold">الجائزة</th>
-                <th class="py-2.5 px-3 font-semibold">المصدر</th>
-                <th class="py-2.5 px-3 font-semibold">الوقت</th>
-                <th class="py-2.5 px-3 font-semibold">حذف</th>
+              <tr class="border-b" style="border-color: var(--border); color: var(--muted);">
+                <th class="py-3 px-3 font-bold">#</th>
+                <th class="py-3 px-3 font-bold">الفائز / الرقم</th>
+                <th class="py-3 px-3 font-bold">الجائزة</th>
+                <th class="py-3 px-3 font-bold">المصدر</th>
+                <th class="py-3 px-3 font-bold">الوقت</th>
+                <th class="py-3 px-3 font-bold">حذف</th>
               </tr>
             </thead>
-            <tbody id="winnersTbody" class="divide-y divide-[var(--border)]"></tbody>
+            <tbody id="winnersTbody" class="divide-y" style="border-color: var(--border);"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-bold shadow-lg"></div>
+  <!-- ==================== WINNER CELEBRATION MODAL ==================== -->
+  <div id="winModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(5, 9, 14, 0.76); backdrop-filter: blur(6px);">
+    <div class="studio-card rounded-3xl max-w-md w-full p-7 text-center space-y-4 animate-pop" style="border-color: rgba(217, 164, 65, 0.45);">
+      <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-3xl shadow-lg" style="background: linear-gradient(135deg, var(--gold-bright), var(--gold));">
+        🏆
+      </div>
+      <div class="space-y-1">
+        <p class="text-xs font-extrabold tracking-wide" style="color: var(--muted);">ألف مبروك للفائز!</p>
+        <h3 id="modalPrizeTitle" class="text-3xl font-black" style="color: var(--gold-bright);"></h3>
+        <p id="modalWinnerName" class="text-sm font-bold pt-1"></p>
+      </div>
+      <div class="pt-2 flex items-center justify-center gap-3">
+        <button id="closeWinModalBtn" type="button" class="btn-gold px-7 py-2.5 rounded-xl text-sm cursor-pointer">
+          متابعة المسابقة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-extrabold shadow-xl" style="background-color: var(--fg); color: var(--bg);"></div>
 
   <script>
     // ==================== STATE & DEFAULTS ====================
@@ -478,24 +576,38 @@
       'ساعة سمارت',
       '٢٠ ريال',
       '٢٥ ريال',
-      'داش كام'
+      'داش كام',
+      'سماعة ايربودز',
+      'يد سوني',
+      'سماعة بلوتوث',
+      'شاحن جوال مضيئ'
     ];
 
+    const PRIZE_ICONS = {
+      'ساعة سمارت': '⌚',
+      'داش كام': '📹',
+      'سماعة ايربودز': '🎧',
+      'يد سوني': '🎮',
+      'سماعة بلوتوث': '🔊',
+      'شاحن جوال مضيئ': '⚡'
+    };
+
+    // Curated broadcast-studio jewel palette (high contrast with white text)
     const SLICE_PALETTE = [
-      '#0ea5e9', // sky
-      '#10b981', // emerald
-      '#f59e0b', // amber
-      '#ef4444', // red (Smart Watch highlight)
-      '#14b8a6', // teal
-      '#f97316', // orange
-      '#2563eb', // royal blue (Dash Cam highlight)
-      '#ec4899', // pink
-      '#84cc16', // lime
-      '#06b6d4'  // cyan
+      '#0284c7', // ocean blue
+      '#059669', // emerald
+      '#d97706', // rich amber
+      '#dc2626', // crimson (Smart Watch)
+      '#0d9488', // deep teal
+      '#ea580c', // warm orange
+      '#1d4ed8', // royal blue (Dash Cam)
+      '#0f766e', // jade (AirPods)
+      '#b91c1c', // ruby (Sony Controller)
+      '#2563eb', // cobalt (Bluetooth Speaker)
+      '#b45309'  // bronze gold (LED Charger)
     ];
 
     const DEFAULT_QUESTIONS = [
-      // ألغاز ذكاء
       { cat: 'riddles', q: 'ما هو الشيء الذي كلما أخذت منه كبر؟', choices: ['الحفرة', 'البحر', 'الجبل', 'الوقت'], answer: 0 },
       { cat: 'riddles', q: 'ما هو الشيء الذي يكتب ولا يقرأ؟', choices: ['القلم', 'الكتاب', 'الورقة', 'الكمبيوتر'], answer: 0 },
       { cat: 'riddles', q: 'ما هو الشيء الذي له أسنان ولا يعض؟', choices: ['المشط', 'المنشار', 'المفتاح', 'العجلة'], answer: 0 },
@@ -504,20 +616,17 @@
       { cat: 'riddles', q: 'ما هو الشيء الذي يكون أخضر في الأرض وأسود في السوق وأحمر في البيت؟', choices: ['الشاي', 'الفحم', 'الرمان', 'القهوة'], answer: 0 },
       { cat: 'riddles', q: 'ما هو الشيء الذي تذبحه وتبكي عليه؟', choices: ['البصل', 'الثوم', 'الليمون', 'الفلفل'], answer: 0 },
       { cat: 'riddles', q: 'شيء موجود في السماء، وإذا أضفت إليه حرفاً أصبح في الأرض، فما هو؟', choices: ['نجم (منجم)', 'قمر (مقمر)', 'شمس (مشمس)', 'سحاب (مسحاب)'], answer: 0 },
-      // ثقافة عامة
       { cat: 'general', q: 'ما هي أكبر قارة في العالم من حيث المساحة؟', choices: ['آسيا', 'أفريقيا', 'أوروبا', 'أمريكا الشمالية'], answer: 0 },
       { cat: 'general', q: 'ما هي عاصمة المملكة العربية السعودية؟', choices: ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة'], answer: 0 },
       { cat: 'general', q: 'كم عدد ألوان قوس قزح؟', choices: ['7 ألوان', '5 ألوان', '6 ألوان', '8 ألوان'], answer: 0 },
       { cat: 'general', q: 'ما هو أطول نهر في العالم؟', choices: ['نهر النيل', 'نهر الأمازون', 'نهر الفرات', 'نهر الدانوب'], answer: 0 },
       { cat: 'general', q: 'ما هو الحيوان الأسرع على اليابسة؟', choices: ['الفهد', 'الأسد', 'الحصان', 'الغزال'], answer: 0 },
       { cat: 'general', q: 'في أي دولة تقع مدينة البتراء الأثرية؟', choices: ['الأردن', 'مصر', 'سوريا', 'سلطنة عُمان'], answer: 0 },
-      // معلومات دينية وتاريخية
       { cat: 'islamic', q: 'كم عدد سور القرآن الكريم؟', choices: ['114 سورة', '110 سور', '120 سورة', '104 سور'], answer: 0 },
       { cat: 'islamic', q: 'ما هي أطول سورة في القرآن الكريم؟', choices: ['سورة البقرة', 'سورة آل عمران', 'سورة النساء', 'سورة الأعراف'], answer: 0 },
       { cat: 'islamic', q: 'من هو الصحابي الملقب بسيف الله المسلول؟', choices: ['خالد بن الوليد', 'عمرو بن العاص', 'سعد بن أبي وقاص', 'أبو عبيدة بن الجراح'], answer: 0 },
       { cat: 'islamic', q: 'في أي سنة هجرية وقعت غزوة بدر الكبرى؟', choices: ['السنة الثانية للهجرة', 'السنة الأولى للهجرة', 'السنة الثالثة للهجرة', 'السنة الخامسة للهجرة'], answer: 0 },
       { cat: 'islamic', q: 'من هو أول مؤذن في الإسلام؟', choices: ['بلال بن رباح', 'أبو محذورة', 'عبد الله بن أم مكتوم', 'سلمان الفارسي'], answer: 0 },
-      // علوم وتقنية
       { cat: 'science', q: 'ما هو الكوكب المعروف بالكوكب الأحمر؟', choices: ['المريخ', 'الزهرة', 'المشتري', 'عطارد'], answer: 0 },
       { cat: 'science', q: 'ما هو الغاز الذي تتنفسه الكائنات الحية للبقاء على قيد الحياة؟', choices: ['الأكسجين', 'النيتروجين', 'الهيدروجين', 'ثاني أكسيد الكربون'], answer: 0 },
       { cat: 'science', q: 'كم عدد عظام جسم الإنسان البالغ؟', choices: ['206 عظمة', '180 عظمة', '250 عظمة', '196 عظمة'], answer: 0 },
@@ -534,9 +643,10 @@
     };
 
     const STORAGE_KEYS = {
-      prizes: 'musabaqat_prizes_v1',
+      prizes: 'musabaqat_prizes_v2',
       winners: 'musabaqat_winners_v1',
-      customQs: 'musabaqat_custom_qs_v1'
+      customQs: 'musabaqat_custom_qs_v1',
+      theme: 'musabaqat_theme_v1'
     };
 
     function loadJSON(key, fallback) {
@@ -555,11 +665,36 @@
     if (!Array.isArray(prizes) || prizes.length < 2) prizes = [...DEFAULT_PRIZES];
     let winners = loadJSON(STORAGE_KEYS.winners, []);
     let customQuestions = loadJSON(STORAGE_KEYS.customQs, []);
-
     let soundEnabled = true;
     let activeContestant = '';
+    let bulbPhase = 0;
 
-    // ==================== WEB AUDIO SOUND EFFECTS ====================
+    // ==================== THEME & FULLSCREEN ====================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const isDark = theme === 'dark';
+      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('themeText').textContent = isDark ? 'فاتح' : 'داكن';
+      saveJSON(STORAGE_KEYS.theme, theme);
+      drawWheel();
+    }
+    const savedTheme = loadJSON(STORAGE_KEYS.theme, 'dark');
+    applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // ==================== WEB AUDIO ====================
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -570,7 +705,7 @@
       return audioCtx;
     }
 
-    function playTick(freq = 680, duration = 0.03) {
+    function playTick(freq = 680, duration = 0.028) {
       if (!soundEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -578,7 +713,7 @@
       const gain = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
+      gain.gain.setValueAtTime(0.11, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -598,11 +733,11 @@
         const t = ctx.currentTime + idx * 0.09;
         osc.frequency.setValueAtTime(n, t);
         gain.gain.setValueAtTime(0.14, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(t);
-        osc.stop(t + 0.36);
+        osc.stop(t + 0.38);
       });
     }
 
@@ -613,9 +748,9 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(220, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(150, ctx.currentTime + 0.22);
-      gain.gain.setValueAtTime(0.09, ctx.currentTime);
+      osc.frequency.setValueAtTime(210, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(145, ctx.currentTime + 0.22);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -637,18 +772,18 @@
     resizeConfetti();
 
     function launchConfetti() {
-      const colors = ['#f59e0b', '#10b981', '#0ea5e9', '#ef4444', '#ec4899', '#84cc16'];
-      confettiPieces = Array.from({ length: 95 }, () => ({
+      const colors = ['#f0c05a', '#10b981', '#0ea5e9', '#ef4444', '#f97316', '#ffffff'];
+      confettiPieces = Array.from({ length: 110 }, () => ({
         x: Math.random() * confettiCanvas.width,
-        y: -20 - Math.random() * 120,
+        y: -20 - Math.random() * 140,
         w: 6 + Math.random() * 6,
         h: 8 + Math.random() * 8,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 3.2 + Math.random() * 4.8,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.25,
         color: colors[Math.floor(Math.random() * colors.length)],
-        life: 140 + Math.random() * 40
+        life: 145 + Math.random() * 45
       }));
       if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
       function tick() {
@@ -677,7 +812,24 @@
       tick();
     }
 
-    // ==================== TOAST & NAVIGATION ====================
+    // ==================== MODAL, TOAST & TABS ====================
+    function showWinModal(prize, winner) {
+      document.getElementById('modalPrizeTitle').textContent = prize;
+      document.getElementById('modalWinnerName').textContent = `الفائز: ${winner}`;
+      const modal = document.getElementById('winModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeWinModal() {
+      const modal = document.getElementById('winModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    document.getElementById('closeWinModalBtn').addEventListener('click', closeWinModal);
+    document.getElementById('winModal').addEventListener('click', e => {
+      if (e.target.id === 'winModal') closeWinModal();
+    });
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -689,29 +841,23 @@
 
     function switchTab(tabName) {
       document.querySelectorAll('[role="tab"]').forEach(btn => {
-        const active = btn.dataset.tab === tabName;
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('aria-selected', btn.dataset.tab === tabName ? 'true' : 'false');
       });
       document.querySelectorAll('[role="tabpanel"]').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
       });
-      if (tabName === 'wheel') {
-        requestAnimationFrame(() => drawWheel());
-      }
+      if (tabName === 'wheel') requestAnimationFrame(() => drawWheel());
     }
-
     document.querySelectorAll('[role="tab"]').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
 
-    // Sound Toggle
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundText').textContent = soundEnabled ? 'الصوت مفعل' : 'الصوت مكتوم';
+      document.getElementById('soundText').textContent = soundEnabled ? 'الصوت' : 'مكتوم';
     });
 
-    // Active Contestant Pill
     function setActiveContestant(name) {
       activeContestant = (name || '').trim();
       const pill = document.getElementById('activeContestantPill');
@@ -732,25 +878,15 @@
       document.getElementById('wheelWinnerInput').value = '';
     });
 
-    // ==================== 1. PRIZE WHEEL ====================
+    // ==================== 1. LUXURY PRIZE WHEEL ====================
     const wheelCanvas = document.getElementById('wheelCanvas');
     const wheelCtx = wheelCanvas.getContext('2d');
-    let wheelAngle = -Math.PI / 2; // Start so slice 0 aligns cleanly at top
+    let wheelAngle = -Math.PI / 2;
     let isSpinning = false;
-
-    function getThemeColors() {
-      const style = getComputedStyle(document.documentElement);
-      return {
-        border: style.getPropertyValue('--border').trim() || '#334155',
-        card: style.getPropertyValue('--card').trim() || '#1e293b',
-        fg: style.getPropertyValue('--foreground').trim() || '#f8fafc',
-        primary: style.getPropertyValue('--primary').trim() || '#0ea5e9'
-      };
-    }
 
     function drawWheel() {
       const rect = wheelCanvas.getBoundingClientRect();
-      const size = Math.max(240, Math.floor(rect.width || 360));
+      const size = Math.max(260, Math.floor(rect.width || 400));
       const dpr = window.devicePixelRatio || 1;
       wheelCanvas.width = size * dpr;
       wheelCanvas.height = size * dpr;
@@ -758,22 +894,32 @@
 
       const cx = size / 2;
       const cy = size / 2;
-      const radius = size / 2 - 12;
+      const radius = size / 2 - 16;
       const count = prizes.length;
       const arc = (Math.PI * 2) / count;
-      const theme = getThemeColors();
 
       wheelCtx.clearRect(0, 0, size, size);
 
-      // Outer rim
+      // Outer metallic gold bezel
+      const bezelGrad = wheelCtx.createLinearGradient(0, 0, size, size);
+      bezelGrad.addColorStop(0, '#f3ca6b');
+      bezelGrad.addColorStop(0.5, '#b8811c');
+      bezelGrad.addColorStop(1, '#f0c05a');
+
       wheelCtx.save();
       wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
-      wheelCtx.fillStyle = theme.border;
+      wheelCtx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+      wheelCtx.fillStyle = bezelGrad;
+      wheelCtx.fill();
+
+      // Inner dark ring behind bulbs
+      wheelCtx.beginPath();
+      wheelCtx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+      wheelCtx.fillStyle = '#0f172a';
       wheelCtx.fill();
       wheelCtx.restore();
 
-      // Slices
+      // Draw slices
       for (let i = 0; i < count; i++) {
         const start = wheelAngle + i * arc;
         const end = start + arc;
@@ -784,50 +930,65 @@
         wheelCtx.closePath();
         wheelCtx.fillStyle = SLICE_PALETTE[i % SLICE_PALETTE.length];
         wheelCtx.fill();
-        wheelCtx.lineWidth = 2;
-        wheelCtx.strokeStyle = '#ffffff';
+
+        // Subtle radial highlight overlay for depth
+        const sliceGrad = wheelCtx.createRadialGradient(cx, cy, 24, cx, cy, radius);
+        sliceGrad.addColorStop(0, 'rgba(255,255,255,0.16)');
+        sliceGrad.addColorStop(0.65, 'rgba(255,255,255,0.0)');
+        sliceGrad.addColorStop(1, 'rgba(0,0,0,0.22)');
+        wheelCtx.fillStyle = sliceGrad;
+        wheelCtx.fill();
+
+        wheelCtx.lineWidth = 1.8;
+        wheelCtx.strokeStyle = 'rgba(255,255,255,0.75)';
         wheelCtx.stroke();
 
-        // Label
+        // Arabic text label
         wheelCtx.save();
         wheelCtx.translate(cx, cy);
         wheelCtx.rotate(start + arc / 2);
         wheelCtx.textAlign = 'right';
         wheelCtx.textBaseline = 'middle';
         wheelCtx.fillStyle = '#ffffff';
-        const fontSize = count > 10 ? 12 : (size < 300 ? 13 : 15);
-        wheelCtx.font = `800 ${fontSize}px "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif`;
-        wheelCtx.shadowColor = 'rgba(0,0,0,0.45)';
+        const fontSize = count >= 11 ? (size < 340 ? 11.5 : 13.5) : (size < 340 ? 13 : 15);
+        wheelCtx.font = `800 ${fontSize}px "Cairo", "Segoe UI", Tahoma, sans-serif`;
+        wheelCtx.shadowColor = 'rgba(0,0,0,0.55)';
         wheelCtx.shadowBlur = 4;
 
         let text = prizes[i];
         if (text.length > 16) text = text.slice(0, 15) + '…';
-        wheelCtx.fillText(text, radius - 16, 0);
+        wheelCtx.fillText(text, radius - 14, 1);
         wheelCtx.restore();
       }
 
-      // Rim dots
-      for (let i = 0; i < count * 2; i++) {
-        const a = wheelAngle + (i * Math.PI) / count;
-        const dx = cx + Math.cos(a) * (radius + 3.5);
-        const dy = cy + Math.sin(a) * (radius + 3.5);
+      // Stage bulbs around rim
+      const bulbCount = Math.max(16, count * 2);
+      for (let i = 0; i < bulbCount; i++) {
+        const a = (i * Math.PI * 2) / bulbCount - Math.PI / 2;
+        const dx = cx + Math.cos(a) * (radius + 4.5);
+        const dy = cy + Math.sin(a) * (radius + 4.5);
+        const lit = (i + bulbPhase) % 2 === 0;
         wheelCtx.beginPath();
-        wheelCtx.arc(dx, dy, 2.3, 0, Math.PI * 2);
-        wheelCtx.fillStyle = i % 2 === 0 ? '#ffffff' : '#fbbf24';
+        wheelCtx.arc(dx, dy, lit ? 2.8 : 2.1, 0, Math.PI * 2);
+        wheelCtx.fillStyle = lit ? '#fef08a' : '#785a1c';
         wheelCtx.fill();
       }
 
-      // Center Hub
+      // Center metallic hub
+      const hubGrad = wheelCtx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 30);
+      hubGrad.addColorStop(0, '#ffffff');
+      hubGrad.addColorStop(1, '#e2e8f0');
+
       wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, 26, 0, Math.PI * 2);
-      wheelCtx.fillStyle = '#ffffff';
+      wheelCtx.arc(cx, cy, 29, 0, Math.PI * 2);
+      wheelCtx.fillStyle = hubGrad;
       wheelCtx.fill();
-      wheelCtx.lineWidth = 4;
-      wheelCtx.strokeStyle = '#f59e0b';
+      wheelCtx.lineWidth = 4.5;
+      wheelCtx.strokeStyle = '#d9a441';
       wheelCtx.stroke();
 
       wheelCtx.fillStyle = '#0f172a';
-      wheelCtx.font = '800 12px "Segoe UI", Tahoma, sans-serif';
+      wheelCtx.font = '900 13px "Cairo", "Segoe UI", sans-serif';
       wheelCtx.textAlign = 'center';
       wheelCtx.textBaseline = 'middle';
       wheelCtx.fillText('لف', cx, cy + 1);
@@ -836,7 +997,6 @@
     function getWinningIndex(angle) {
       const count = prizes.length;
       const arc = (Math.PI * 2) / count;
-      // Pointer is at top (-PI/2)
       let rel = (-Math.PI / 2 - angle) % (Math.PI * 2);
       if (rel < 0) rel += Math.PI * 2;
       return Math.floor(rel / arc) % count;
@@ -852,27 +1012,30 @@
       document.getElementById('spinBtn').disabled = true;
       document.getElementById('wheelResultBox').classList.add('hidden');
 
+      const pointer = document.getElementById('wheelPointer');
       const startAngle = wheelAngle;
-      const extraSpins = (5 + Math.random() * 4) * Math.PI * 2;
+      const extraSpins = (6 + Math.random() * 4) * Math.PI * 2;
       const randomOffset = Math.random() * Math.PI * 2;
       const targetDelta = extraSpins + randomOffset;
-      const duration = 4400;
+      const duration = 4800;
       const startTime = performance.now();
       let lastIdx = getWinningIndex(wheelAngle);
 
       function animate(now) {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
-        // Smooth quintic ease-out
-        const eased = 1 - Math.pow(1 - t, 4);
+        const eased = 1 - Math.pow(1 - t, 4.2);
         wheelAngle = startAngle + targetDelta * eased;
-        drawWheel();
 
         const currentIdx = getWinningIndex(wheelAngle);
         if (currentIdx !== lastIdx) {
+          bulbPhase++;
           playTick(540 + (1 - t) * 280, 0.025);
+          pointer.style.transform = 'translateX(-50%) rotate(-14deg)';
+          setTimeout(() => { pointer.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
           lastIdx = currentIdx;
         }
+        drawWheel();
 
         if (t < 1) {
           requestAnimationFrame(animate);
@@ -889,7 +1052,7 @@
 
           playFanfare();
           launchConfetti();
-
+          showWinModal(prizeWon, winnerName);
           addWinnerRecord(winnerName, prizeWon, 'عجلة الجوائز');
 
           if (document.getElementById('removeAfterWinChk').checked && prizes.length > 2) {
@@ -906,22 +1069,40 @@
     document.getElementById('spinBtn').addEventListener('click', spinWheel);
     wheelCanvas.addEventListener('click', spinWheel);
     window.addEventListener('resize', drawWheel);
-    window.addEventListener('themechange', drawWheel);
+
+    function renderPrizesShowcase() {
+      const strip = document.getElementById('prizesShowcaseStrip');
+      document.getElementById('totalPrizesPill').textContent = `${prizes.length} جائزة`;
+      strip.innerHTML = prizes.map((p, idx) => {
+        const icon = PRIZE_ICONS[p] || (p.includes('ريال') ? '💵' : '🎁');
+        const dot = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold studio-inset shrink-0">
+            <span class="w-2 h-2 rounded-full" style="background:${dot}"></span>
+            <span>${icon}</span>
+            <span>${escapeHtml(p)}</span>
+          </span>
+        `;
+      }).join('');
+    }
 
     function renderPrizeList() {
+      renderPrizesShowcase();
       const list = document.getElementById('prizeList');
       document.getElementById('prizeCountLabel').textContent = prizes.length;
       list.innerHTML = '';
       prizes.forEach((p, idx) => {
         const li = document.createElement('li');
-        li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)]';
+        li.className = 'flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl studio-inset';
         const color = SLICE_PALETTE[idx % SLICE_PALETTE.length];
+        const icon = PRIZE_ICONS[p] || (p.includes('ريال') ? '💵' : '🎁');
         li.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${color}"></span>
-            <input type="text" value="${escapeHtml(p)}" data-idx="${idx}" class="prize-edit-input bg-transparent text-xs font-semibold text-[var(--foreground)] w-full min-w-0 focus:outline-none focus:underline" />
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${color}"></span>
+            <span class="text-sm shrink-0">${icon}</span>
+            <input type="text" value="${escapeHtml(p)}" data-idx="${idx}" class="prize-edit-input bg-transparent text-xs font-bold w-full min-w-0 focus:outline-none focus:underline" style="color: var(--fg);" />
           </div>
-          <button type="button" data-del="${idx}" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] px-1.5 py-0.5 cursor-pointer" title="حذف الجائزة">✕</button>
+          <button type="button" data-del="${idx}" class="text-xs opacity-60 hover:opacity-100 px-1.5 py-0.5 cursor-pointer" style="color: var(--danger);" title="حذف الجائزة">✕</button>
         `;
         list.appendChild(li);
       });
@@ -933,6 +1114,7 @@
           if (v) {
             prizes[i] = v;
             saveJSON(STORAGE_KEYS.prizes, prizes);
+            renderPrizesShowcase();
             drawWheel();
           } else {
             e.target.value = prizes[i];
@@ -973,11 +1155,11 @@
       saveJSON(STORAGE_KEYS.prizes, prizes);
       renderPrizeList();
       drawWheel();
-      showToast('تمت استعادة الجوائز الأصلية');
+      showToast('تمت استعادة جميع الجوائز الافتراضية (11 جائزة)');
     });
 
     // ==================== 2. RANDOM DRAW ====================
-    let drawMode = 'numbers'; // 'numbers' | 'list'
+    let drawMode = 'numbers';
     let drawnPool = new Set();
     let isDrawing = false;
     let lastDrawnLabel = '';
@@ -992,11 +1174,14 @@
       document.getElementById('drawListConfig').classList.toggle('hidden', isNum);
 
       modeNumbersBtn.className = isNum
-        ? 'px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-        : 'px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer btn-gold'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer';
+      modeNumbersBtn.style.color = isNum ? '' : 'var(--muted)';
+
       modeListBtn.className = !isNum
-        ? 'px-3 py-1 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-        : 'px-3 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer';
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer btn-gold'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer';
+      modeListBtn.style.color = !isNum ? '' : 'var(--muted)';
     }
     modeNumbersBtn.addEventListener('click', () => setDrawMode('numbers'));
     modeListBtn.addEventListener('click', () => setDrawMode('list'));
@@ -1020,8 +1205,7 @@
         }
         return { list: arr };
       } else {
-        const raw = document.getElementById('customNamesArea').value
-          .split('\n').map(s => s.trim()).filter(Boolean);
+        const raw = document.getElementById('customNamesArea').value.split('\n').map(s => s.trim()).filter(Boolean);
         if (raw.length === 0) return { error: 'يرجى إدخال أسماء أو أرقام في القائمة أولاً' };
         const arr = noRepeat ? raw.filter(item => !drawnPool.has(item)) : raw;
         return { list: arr };
@@ -1034,7 +1218,7 @@
       if (error) { showToast(error); return; }
       const countWanted = Math.max(1, Math.min(20, parseInt(document.getElementById('winnersPerDraw').value, 10) || 1));
       if (list.length === 0) {
-        showToast('تم سحب جميع الأرقام/الأسماء المتاحة! اضغط "تصفير المسحوبين" للبدء من جديد');
+        showToast('تم سحب جميع الأرقام/الأسماء المتاحة! اضغط "تصفير المسحوبين"');
         return;
       }
       const actualCount = Math.min(countWanted, list.length);
@@ -1056,7 +1240,6 @@
 
         if (ticks >= maxTicks) {
           clearInterval(interval);
-          // Pick unique winners from list
           const poolCopy = [...list];
           const picked = [];
           for (let i = 0; i < actualCount; i++) {
@@ -1079,7 +1262,7 @@
             multiDisp.classList.remove('hidden');
             multiDisp.classList.add('flex');
             multiDisp.innerHTML = picked.map(w =>
-              `<span class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-lg font-extrabold shadow-sm animate-pop">${escapeHtml(w)}</span>`
+              `<span class="btn-gold px-4 py-2 rounded-xl text-lg animate-pop">${escapeHtml(w)}</span>`
             ).join('');
             lastDrawnLabel = picked.join('، ');
           }
@@ -1107,13 +1290,10 @@
     function renderRecentDrawn() {
       const wrap = document.getElementById('recentDrawnWrap');
       const chips = document.getElementById('recentDrawnChips');
-      if (drawnPool.size === 0) {
-        wrap.classList.add('hidden');
-        return;
-      }
+      if (drawnPool.size === 0) { wrap.classList.add('hidden'); return; }
       wrap.classList.remove('hidden');
       chips.innerHTML = Array.from(drawnPool).slice(-25).reverse().map(v =>
-        `<span class="px-2.5 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-bold tabular-nums">${escapeHtml(v)}</span>`
+        `<span class="px-2.5 py-1 rounded-lg studio-inset text-xs font-extrabold tabular-nums">${escapeHtml(v)}</span>`
       ).join('');
     }
 
@@ -1152,7 +1332,6 @@
       const cat = document.getElementById('quizCategorySelect').value;
       const all = getAllQuestions();
       quizPool = cat === 'all' ? [...all] : all.filter(q => q.cat === cat);
-      // Fisher-Yates shuffle
       for (let i = quizPool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [quizPool[i], quizPool[j]] = [quizPool[j], quizPool[i]];
@@ -1162,10 +1341,7 @@
     }
 
     function stopQuizTimer() {
-      if (quizTimerId) {
-        clearInterval(quizTimerId);
-        quizTimerId = null;
-      }
+      if (quizTimerId) { clearInterval(quizTimerId); quizTimerId = null; }
     }
 
     function startQuizTimer() {
@@ -1192,9 +1368,7 @@
         if (quizTimeLeft <= 5 && quizTimeLeft > 0) playTick(880, 0.02);
         if (quizTimeLeft <= 0) {
           stopQuizTimer();
-          if (!quizAnswered) {
-            handleRevealAnswer(true);
-          }
+          if (!quizAnswered) handleRevealAnswer(true);
         }
       }, 1000);
     }
@@ -1202,8 +1376,7 @@
     function renderQuestion() {
       stopQuizTimer();
       quizAnswered = false;
-      const fb = document.getElementById('quizFeedbackBox');
-      fb.classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
       document.getElementById('quizSpinRewardBtn').classList.add('hidden');
 
       if (quizPool.length === 0) {
@@ -1219,11 +1392,7 @@
       document.getElementById('quizProgressLabel').textContent = `سؤال ${(currentQIdx % quizPool.length) + 1} من ${quizPool.length}`;
       document.getElementById('quizQuestionText').textContent = qObj.q;
 
-      // Shuffle choices while tracking correct one
-      currentShuffledChoices = qObj.choices.map((text, idx) => ({
-        text,
-        isCorrect: idx === qObj.answer
-      }));
+      currentShuffledChoices = qObj.choices.map((text, idx) => ({ text, isCorrect: idx === qObj.answer }));
       for (let i = currentShuffledChoices.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [currentShuffledChoices[i], currentShuffledChoices[j]] = [currentShuffledChoices[j], currentShuffledChoices[i]];
@@ -1236,9 +1405,9 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.dataset.choiceIdx = idx;
-        btn.className = 'quiz-choice-btn flex items-center gap-3 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] text-right text-sm font-bold hover:border-[var(--primary)] transition cursor-pointer';
+        btn.className = 'quiz-choice-btn studio-inset flex items-center gap-3 p-4 rounded-2xl text-right text-sm font-extrabold hover:border-[#d9a441] transition cursor-pointer';
         btn.innerHTML = `
-          <span class="w-7 h-7 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] flex items-center justify-center text-xs font-extrabold shrink-0">${letters[idx] || idx + 1}</span>
+          <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0" style="background-color: var(--gold-soft); color: var(--gold-bright);">${letters[idx] || idx + 1}</span>
           <span class="flex-1">${escapeHtml(choice.text)}</span>
         `;
         btn.addEventListener('click', () => handleChoiceClick(idx));
@@ -1260,10 +1429,10 @@
         b.classList.remove('cursor-pointer');
         if (currentShuffledChoices[i].isCorrect) {
           b.style.borderColor = '#10b981';
-          b.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+          b.style.backgroundColor = 'rgba(16, 185, 129, 0.16)';
         } else if (i === idx && !chosen.isCorrect) {
           b.style.borderColor = '#ef4444';
-          b.style.backgroundColor = 'rgba(239, 68, 68, 0.14)';
+          b.style.backgroundColor = 'rgba(239, 68, 68, 0.16)';
         }
       });
 
@@ -1301,12 +1470,11 @@
       quizStreak = 0;
       document.getElementById('quizStreak').textContent = '0 🔥';
 
-      const btns = document.querySelectorAll('.quiz-choice-btn');
-      btns.forEach((b, i) => {
+      document.querySelectorAll('.quiz-choice-btn').forEach((b, i) => {
         b.disabled = true;
         if (currentShuffledChoices[i].isCorrect) {
           b.style.borderColor = '#10b981';
-          b.style.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+          b.style.backgroundColor = 'rgba(16, 185, 129, 0.16)';
         }
       });
       const correctText = currentShuffledChoices.find(c => c.isCorrect)?.text || '';
@@ -1321,10 +1489,7 @@
     document.getElementById('quizTimerSelect').addEventListener('change', () => {
       if (!quizAnswered && quizPool.length > 0) startQuizTimer();
     });
-    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
-      currentQIdx++;
-      renderQuestion();
-    });
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => { currentQIdx++; renderQuestion(); });
     document.getElementById('shuffleQuestionBtn').addEventListener('click', () => {
       currentQIdx = Math.floor(Math.random() * Math.max(1, quizPool.length));
       renderQuestion();
@@ -1335,14 +1500,9 @@
       showToast('🎉 مبروك الإجابة الصحيحة! لف عجلة الجوائز الآن');
     });
 
-    // Add Custom Question
     const addQForm = document.getElementById('addQuestionForm');
-    document.getElementById('toggleAddQuestionBtn').addEventListener('click', () => {
-      addQForm.classList.toggle('hidden');
-    });
-    document.getElementById('closeAddQuestionBtn').addEventListener('click', () => {
-      addQForm.classList.add('hidden');
-    });
+    document.getElementById('toggleAddQuestionBtn').addEventListener('click', () => addQForm.classList.toggle('hidden'));
+    document.getElementById('closeAddQuestionBtn').addEventListener('click', () => addQForm.classList.add('hidden'));
     addQForm.addEventListener('submit', e => {
       e.preventDefault();
       const q = document.getElementById('customQText').value.trim();
@@ -1364,13 +1524,7 @@
     function addWinnerRecord(name, prize, source) {
       const now = new Date();
       const timeStr = now.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-      winners.unshift({
-        id: Date.now() + Math.random(),
-        name,
-        prize,
-        source,
-        time: timeStr
-      });
+      winners.unshift({ id: Date.now() + Math.random(), name, prize, source, time: timeStr });
       saveJSON(STORAGE_KEYS.winners, winners);
       renderWinners();
     }
@@ -1389,22 +1543,21 @@
       empty.classList.add('hidden');
       wrap.classList.remove('hidden');
       tbody.innerHTML = winners.map((w, i) => `
-        <tr class="hover:bg-[var(--secondary)]/50">
-          <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums">${i + 1}</td>
-          <td class="py-2.5 px-3 font-bold">${escapeHtml(w.name)}</td>
-          <td class="py-2.5 px-3 font-bold text-[var(--primary)]">${escapeHtml(w.prize)}</td>
-          <td class="py-2.5 px-3 text-[var(--muted-foreground)]">${escapeHtml(w.source)}</td>
-          <td class="py-2.5 px-3 text-[var(--muted-foreground)] tabular-nums">${escapeHtml(w.time)}</td>
-          <td class="py-2.5 px-3">
-            <button type="button" data-del-winner="${i}" class="text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer">✕</button>
+        <tr class="hover:bg-white/5">
+          <td class="py-3 px-3 tabular-nums" style="color: var(--muted);">${i + 1}</td>
+          <td class="py-3 px-3 font-extrabold">${escapeHtml(w.name)}</td>
+          <td class="py-3 px-3 font-extrabold" style="color: var(--gold-bright);">${escapeHtml(w.prize)}</td>
+          <td class="py-3 px-3" style="color: var(--muted);">${escapeHtml(w.source)}</td>
+          <td class="py-3 px-3 tabular-nums" style="color: var(--muted);">${escapeHtml(w.time)}</td>
+          <td class="py-3 px-3">
+            <button type="button" data-del-winner="${i}" class="opacity-65 hover:opacity-100 cursor-pointer" style="color: var(--danger);">✕</button>
           </td>
         </tr>
       `).join('');
 
       tbody.querySelectorAll('[data-del-winner]').forEach(btn => {
         btn.addEventListener('click', e => {
-          const i = Number(e.target.dataset.delWinner);
-          winners.splice(i, 1);
+          winners.splice(Number(e.target.dataset.delWinner), 1);
           saveJSON(STORAGE_KEYS.winners, winners);
           renderWinners();
         });
