@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سحوبات وجوائز | برنامج المسابقات والألغاز</title>
   <meta name="description" content="منصة احترافية للسحوبات العشوائية، عجلة الحظ والجوائز الكبرى، وبرنامج المسابقات والألغاز التفاعلي." />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -156,12 +158,8 @@
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Brand -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-md" style="background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--gold-fg);">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-            <path d="M12 3v6.8M12 14.2V21M3 12h6.8M14.2 12H21M5.6 5.6l4.8 4.8M13.6 13.6l4.8 4.8M18.4 5.6l-4.8 4.8M10.4 13.6l-4.8 4.8" />
-          </svg>
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 p-1.5 shadow-md bg-white" style="border: 1.5px solid rgba(217, 164, 65, 0.65);">
+          <img src="./logo.png" alt="الشعار" class="w-full h-full object-contain" />
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-black tracking-tight truncate">سحوبات وجوائز | برنامج المسابقات والألغاز</h1>
@@ -884,6 +882,13 @@
     window.__wheelReady = true;
     let wheelAngle = -Math.PI / 2;
     let isSpinning = false;
+    const wheelLogoImg = new Image();
+    let wheelLogoLoaded = false;
+    wheelLogoImg.onload = () => {
+      wheelLogoLoaded = true;
+      drawWheel();
+    };
+    wheelLogoImg.src = './logo.png';
 
     function drawWheel() {
       const rect = wheelCanvas.getBoundingClientRect();
@@ -975,24 +980,35 @@
         wheelCtx.fill();
       }
 
-      // Center metallic hub
-      const hubGrad = wheelCtx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 30);
+      // Center metallic hub with brand logo
+      const hubR = Math.max(28, Math.min(35, Math.round(size * 0.082)));
+      const hubGrad = wheelCtx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, hubR + 2);
       hubGrad.addColorStop(0, '#ffffff');
-      hubGrad.addColorStop(1, '#e2e8f0');
+      hubGrad.addColorStop(1, '#f1f5f9');
 
       wheelCtx.beginPath();
-      wheelCtx.arc(cx, cy, 29, 0, Math.PI * 2);
+      wheelCtx.arc(cx, cy, hubR, 0, Math.PI * 2);
       wheelCtx.fillStyle = hubGrad;
       wheelCtx.fill();
       wheelCtx.lineWidth = 4.5;
       wheelCtx.strokeStyle = '#d9a441';
       wheelCtx.stroke();
 
-      wheelCtx.fillStyle = '#0f172a';
-      wheelCtx.font = '900 13px "Cairo", "Segoe UI", sans-serif';
-      wheelCtx.textAlign = 'center';
-      wheelCtx.textBaseline = 'middle';
-      wheelCtx.fillText('لف', cx, cy + 1);
+      if (wheelLogoLoaded && wheelLogoImg.naturalWidth > 0) {
+        const logoSize = Math.round(hubR * 1.48);
+        wheelCtx.save();
+        wheelCtx.beginPath();
+        wheelCtx.arc(cx, cy, hubR - 3, 0, Math.PI * 2);
+        wheelCtx.clip();
+        wheelCtx.drawImage(wheelLogoImg, cx - logoSize / 2, cy - logoSize / 2, logoSize, logoSize);
+        wheelCtx.restore();
+      } else {
+        wheelCtx.fillStyle = '#0f172a';
+        wheelCtx.font = '900 13px "Cairo", "Segoe UI", sans-serif';
+        wheelCtx.textAlign = 'center';
+        wheelCtx.textBaseline = 'middle';
+        wheelCtx.fillText('لف', cx, cy + 1);
+      }
     }
 
     function getWinningIndex(angle) {
