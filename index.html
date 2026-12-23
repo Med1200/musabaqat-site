@@ -676,7 +676,7 @@
       document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
       document.getElementById('themeText').textContent = isDark ? 'فاتح' : 'داكن';
       saveJSON(STORAGE_KEYS.theme, theme);
-      drawWheel();
+      if (window.__wheelReady) drawWheel();
     }
     const savedTheme = loadJSON(STORAGE_KEYS.theme, 'dark');
     applyTheme(savedTheme === 'light' ? 'light' : 'dark');
@@ -881,6 +881,7 @@
     // ==================== 1. LUXURY PRIZE WHEEL ====================
     const wheelCanvas = document.getElementById('wheelCanvas');
     const wheelCtx = wheelCanvas.getContext('2d');
+    window.__wheelReady = true;
     let wheelAngle = -Math.PI / 2;
     let isSpinning = false;
 
@@ -957,7 +958,7 @@
 
         let text = prizes[i];
         if (text.length > 16) text = text.slice(0, 15) + '…';
-        wheelCtx.fillText(text, radius - 14, 1);
+        if (Math.cos(start + arc / 2) < 0) { wheelCtx.rotate(Math.PI); wheelCtx.textAlign = 'left'; wheelCtx.fillText(text, -(radius - 14), 1); } else { wheelCtx.fillText(text, radius - 14, 1); }
         wheelCtx.restore();
       }
 
