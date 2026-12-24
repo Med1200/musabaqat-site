@@ -740,12 +740,12 @@
     }
 
     const sfxAudio = {
-      tryAgain: new Audio('./sounds/try-again.mp3'),
+      wrong: new Audio('./sounds/better-luck.mp3'),
       applause: new Audio('./sounds/applause.mp3')
     };
-    sfxAudio.tryAgain.preload = 'auto';
+    sfxAudio.wrong.preload = 'auto';
     sfxAudio.applause.preload = 'auto';
-    sfxAudio.tryAgain.volume = 1.0;
+    sfxAudio.wrong.volume = 1.0;
     sfxAudio.applause.volume = 0.92;
 
     function stopEffectAudio() {
@@ -827,7 +827,7 @@
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance('حاوِلْ مَرَّةً أُخْرَى');
+          const utter = new SpeechSynthesisUtterance('حَظًّا أَوْفَر');
           utter.lang = 'ar-SA';
           utter.rate = 0.95;
           utter.pitch = 0.85;
@@ -863,8 +863,8 @@
       if (!soundEnabled) return;
       stopEffectAudio();
       try {
-        sfxAudio.tryAgain.currentTime = 0;
-        const p = sfxAudio.tryAgain.play();
+        sfxAudio.wrong.currentTime = 0;
+        const p = sfxAudio.wrong.play();
         if (p && typeof p.catch === 'function') {
           p.catch(() => playWrongFallback());
         }
