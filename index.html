@@ -739,21 +739,158 @@
       });
     }
 
-    function playWrong() {
-      if (!soundEnabled) return;
+    const sfxAudio = {
+      tryAgain: new Audio('./sounds/try-again.mp3'),
+      applause: new Audio('./sounds/applause.mp3')
+    };
+    sfxAudio.tryAgain.preload = 'auto';
+    sfxAudio.applause.preload = 'auto';
+    sfxAudio.tryAgain.volume = 1.0;
+    sfxAudio.applause.volume = 0.92;
+
+    function stopEffectAudio() {
+      Object.values(sfxAudio).forEach(a => {
+        try {
+          a.pause();
+          a.currentTime = 0;
+        } catch {}
+      });
+      try { window.speechSynthesis?.cancel(); } catch {}
+    }
+
+    function playApplauseFallback() {
       const ctx = getAudioCtx();
       if (!ctx) return;
-      const osc = ctx.createOscillator();
+      const duration = 2.4;
+      const sampleRate = ctx.sampleRate;
+      const buffer = ctx.createBuffer(2, Math.floor(sampleRate * duration), sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buffer.getChannelData(ch);
+        for (let i = 0; i < data.length; i++) {
+          const t = i / sampleRate;
+          const env = Math.min(1, t / 0.08) * Math.exp(-Math.max(0, t - 0.8) * 1.4);
+          const burst = 0.65 + 0.35 * Math.sin(t * (28 + ch * 7)) * Math.cos(t * 17);
+          data[i] = (Math.random() * 2 - 1) * env * burst * 0.35;
+        }
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400;
+      filter.Q.value = 0.7;
       const gain = ctx.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(210, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(145, ctx.currentTime + 0.22);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain);
+      gain.gain.value = 0.55;
+      src.connect(filter);
+      filter.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.26);
+      src.start();
+    }
+
+    function playCorrectAnswer() {
+      if (!soundEnabled) return;
+      stopEffectAudio();
+
+      // Subtle cheerful chime at the instant of answering
+      const ctx = getAudioCtx();
+      if (ctx) {
+        [659.25, 880, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const t = ctx.currentTime + idx * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.27);
+        });
+      }
+
+      // Studio applause & cheering
+      try {
+        sfxAudio.applause.currentTime = 0;
+        const p = sfxAudio.applause.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playApplauseFallback());
+        }
+      } catch {
+        playApplauseFallback();
+      }
+    }
+
+    function playWrongFallback() {
+      // Try browser Arabic male speech synthesis first, plus a gentle soft double-tone
+      let spoke = false;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance('حاوِلْ مَرَّةً أُخْرَى');
+          utter.lang = 'ar-SA';
+          utter.rate = 0.95;
+          utter.pitch = 0.85;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const arMale = voices.find(v => /ar/i.test(v.lang) && /(hamed|naayf|tariq|maged|male|shakir|bassel|jamal)/i.test(v.name))
+            || voices.find(v => /ar/i.test(v.lang));
+          if (arMale) utter.voice = arMale;
+          window.speechSynthesis.speak(utter);
+          spoke = true;
+        }
+      } catch {}
+
+      if (!spoke) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        [330, 262].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const t = ctx.currentTime + idx * 0.14;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.22);
+        });
+      }
+    }
+
+    function playWrong() {
+      if (!soundEnabled) return;
+      stopEffectAudio();
+      try {
+        sfxAudio.tryAgain.currentTime = 0;
+        const p = sfxAudio.tryAgain.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => playWrongFallback());
+        }
+      } catch {
+        playWrongFallback();
+      }
+    }
+
+    function playRevealTone() {
+      if (!soundEnabled) return;
+      stopEffectAudio();
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      [440, 554.37].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = ctx.currentTime + idx * 0.09;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
     }
 
     // ==================== CONFETTI ====================
@@ -852,6 +989,7 @@
 
     document.getElementById('soundToggleBtn').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
+      if (!soundEnabled) stopEffectAudio();
       document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
       document.getElementById('soundText').textContent = soundEnabled ? 'الصوت' : 'مكتوم';
     });
@@ -1392,6 +1530,7 @@
 
     function renderQuestion() {
       stopQuizTimer();
+      stopEffectAudio();
       quizAnswered = false;
       document.getElementById('quizFeedbackBox').classList.add('hidden');
       document.getElementById('quizSpinRewardBtn').classList.add('hidden');
@@ -1464,7 +1603,7 @@
         title.textContent = '✅ إجابة صحيحة! أحسنت (+10 نقاط)';
         hint.textContent = 'يمكنك الآن لف عجلة الجوائز كمكافأة أو الانتقال للسؤال التالي.';
         rewardBtn.classList.remove('hidden');
-        playFanfare();
+        playCorrectAnswer();
         launchConfetti();
       } else {
         quizStreak = 0;
@@ -1499,7 +1638,11 @@
       document.getElementById('quizFeedbackHint').textContent = `الإجابة هي: ${correctText}`;
       document.getElementById('quizSpinRewardBtn').classList.add('hidden');
       document.getElementById('quizFeedbackBox').classList.remove('hidden');
-      playWrong();
+      if (isTimeout) {
+        playWrong();
+      } else {
+        playRevealTone();
+      }
     }
 
     document.getElementById('quizCategorySelect').addEventListener('change', buildQuizPool);
